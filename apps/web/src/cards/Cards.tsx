@@ -11,6 +11,7 @@ import { CountUp, Editions, LEARN_LINKS, Rosetta, Targets } from './SiteCards';
 const SelfHost = lazy(() => import('../experiences/journey/SelfHost'));
 const Playground = lazy(() => import('../experiences/playground/Playground'));
 const LanguageMap = lazy(() => import('../experiences/languages/LanguageMap'));
+const GuessLang = lazy(() => import('../experiences/languages/GuessLang'));
 
 export interface CardEnv {
   /** Sandbox unlocked: code cards get a "Run" button. */
@@ -18,6 +19,8 @@ export interface CardEnv {
   /** Experiences currently available to open. */
   available: Record<Experience, boolean>;
   openExperience: (e: Experience) => void;
+  /** Opens other phone overlays (challenges, progress, glossary). */
+  open?: (o: 'challenges' | 'progress' | 'glossary') => void;
 }
 
 export function CardView({ card, env }: { card: Card; env: CardEnv }) {
@@ -128,6 +131,15 @@ export function CardView({ card, env }: { card: Card; env: CardEnv }) {
       );
     case 'editions':
       return <Editions />;
+    case 'guessLang':
+      return <Suspense fallback={<div className="skeleton" style={{ height: 260 }} />}><GuessLang /></Suspense>;
+    case 'challenges':
+      if (!env.available.sandbox || !env.open) return null;
+      return (
+        <button className="card card-cta lime" onClick={() => env.open?.('challenges')}>
+          <span>{lang === 'bg' ? 'Предизвикателства: реши 7 задачи' : 'Challenges: solve 7 tasks'}</span><span aria-hidden="true">→</span>
+        </button>
+      );
     case 'rosetta':
       return <Rosetta />;
     case 'targets':

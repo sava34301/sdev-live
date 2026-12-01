@@ -1,12 +1,15 @@
 // /present — full-screen slides on the projector. Read-only: follows
 // /control over BroadcastChannel (offline) and the server (if reachable).
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { loadDeck, type Slide } from '../slides/deck';
 import { SlideView } from '../slides/SlideView';
 import { slideOverlay } from '../slides/overlays';
 import { useLiveState } from '../sync/useLiveState';
 import { openChannel } from '../sync/channel';
+import { Stage } from '../slides/Stage';
 import '../slides/deck.css';
+
+const LiveSlide = lazy(() => import('../live-deck/LiveDeck').then((m) => ({ default: m.LiveSlide })));
 import './present.css';
 
 export default function Present() {
@@ -50,7 +53,9 @@ export default function Present() {
   const black = localBlack || state.blackout;
   return (
     <main className="present" style={{ background: '#000' }} onDoubleClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}>
-      {slide && <SlideView slide={slide} animate overlay={slideOverlay(slide.id)} />}
+      {state.deck === 'live'
+        ? <Suspense fallback={null}><Stage><LiveSlide index={state.slideIndex} /></Stage></Suspense>
+        : slide && <SlideView slide={slide} animate overlay={slideOverlay(slide.id)} />}
       <div className={`present-black ${black ? 'on' : ''}`} aria-hidden={!black} />
     </main>
   );

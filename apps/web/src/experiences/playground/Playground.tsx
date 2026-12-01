@@ -9,6 +9,7 @@ import { createEditor, setDoc } from '../sandbox/editor';
 import { CodeBlock } from '../../cards/CodeBlock';
 import { canvasSize, drawCommands } from '../../cards/canvasDraw';
 import { ALL_EXAMPLES, type SiteExample } from './examples';
+import { noteRun } from '../../progress/progress';
 
 const EDITION: Record<Edition, { label: string; bg: string; en: string }> = {
   v1: { label: 'CLASSIC V1 · INTERPRETER', bg: 'Класически v1 — интерпретаторът на SDEV.', en: 'Classic v1 — the SDEV interpreter.' },
@@ -37,6 +38,7 @@ export default function Playground({ ids, extra }: { ids?: string[]; extra?: Sit
     setBusy(true);
     const r = await playSdev(code);
     setRes(r);
+    noteRun({ ok: !r.error && !r.timeout, canvas: r.commands.length > 0, ino: !!r.ino, v2: r.edition === 'v2', oce: /oce_create\(/.test(code) });
     setTab(r.ino && !r.lines.length && !r.commands.length ? 'cpp' : 'out');
     setBusy(false);
   };

@@ -39,6 +39,8 @@ export interface LiveState {
   startedAt: number | null;
   /** Projector blacked out (B key). */
   blackout: boolean;
+  /** Which presentation the projector shows: the Claude Slides export or the Live deck. */
+  deck: 'original' | 'live';
   updatedAt: number;
 }
 
@@ -54,6 +56,7 @@ export function initialState(sessionId: string, now = Date.now()): LiveState {
     panic: false,
     startedAt: null,
     blackout: false,
+    deck: 'original',
     updatedAt: now,
   };
 }
@@ -88,6 +91,7 @@ export function sanitizeState(raw: unknown): LiveState | null {
     panic: isBool(s.panic) ? s.panic : false,
     startedAt: typeof s.startedAt === 'number' ? s.startedAt : null,
     blackout: isBool(s.blackout) ? s.blackout : false,
+    deck: s.deck === 'live' ? 'live' : 'original',
     updatedAt: typeof s.updatedAt === 'number' ? s.updatedAt : Date.now(),
   };
 }

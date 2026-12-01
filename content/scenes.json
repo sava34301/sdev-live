@@ -1,5 +1,5 @@
 {
- "_comment": "Phone scenes, one list of cards per slide. Edit freely — no code changes needed. Card types: text, image, gallery, video, codeCompare, code, link, facts, expandable, experience, selfhost, led, playground (examples: ids from experiences/playground/examples.ts), languages, editions, rosetta, targets, learn. Any text can be a string or { \"bg\": \"…\", \"en\": \"…\" }. Code must be real SDEV that runs on sdev.codes.",
+ "_comment": "Phone scenes, one list of cards per slide. Edit freely — no code changes needed. Card types: text, image, gallery, video, codeCompare, code, link, facts, expandable, experience, selfhost, led, playground (examples: ids from experiences/playground/examples.ts), languages, editions, rosetta, targets, learn, guessLang, challenges. Quiz questions are in quiz.json. Any text can be a string or { \"bg\": \"…\", \"en\": \"…\" }. Code must be real SDEV that runs on sdev.codes.",
  "cover": [
   {
    "type": "text",
@@ -317,6 +317,9 @@
   {
    "type": "experience",
    "experience": "sandbox"
+  },
+  {
+   "type": "challenges"
   }
  ],
  "ide": [
@@ -409,6 +412,9 @@
   },
   {
    "type": "languages"
+  },
+  {
+   "type": "guessLang"
   },
   {
    "type": "codeCompare",

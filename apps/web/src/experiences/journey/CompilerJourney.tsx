@@ -7,6 +7,7 @@ import type { JourneyData, JNode, JToken } from '../../sdev/types';
 import { NODE_EXPLAIN, OP_EXPLAIN, TOKEN_EXPLAIN, pickBoth } from './explain';
 import { Tree, preorder } from './Tree';
 import { JOURNEY_EXAMPLES } from './examples';
+import { award } from '../../progress/progress';
 export { JOURNEY_EXAMPLES };
 
 const SelfHost = lazy(() => import('./SelfHost'));
@@ -73,6 +74,7 @@ export default function CompilerJourney({ initialBg }: { initialBg?: boolean }) 
   const broken = data ? brokenStage(data) : null;
   const lastEnabled = broken && broken !== 'run' ? stages.indexOf(broken) : stages.length - 1;
   const count = data && stage ? countFor(data, stage) : 0;
+  useEffect(() => { if (stage === 'run') award('compiler'); }, [stage]);
 
   const forward = useCallback(() => {
     if (!data) return false;
