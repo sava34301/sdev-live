@@ -47,3 +47,25 @@ test('the 26-language sample runs in every language', async () => {
   }
   assert.deepEqual(failed, []);
 });
+
+test('Bulgarian Prism v2: translated word by word and run on the seed VM', async () => {
+  const { translatePrism } = await import('../apps/web/src/sdev/engine');
+  const { PRISM_BG } = await import('../apps/web/src/experiences/journey/DialectAnim');
+  const expected = [['Здравей, Ана'], ['2', '4', '6'], ['горещо']];
+  for (const [k, ex] of PRISM_BG.entries()) {
+    const t = translatePrism(ex.code);
+    assert.equal(t.language, 'Bulgarian');
+    assert.ok(t.pairs.length >= 2, `pairs for ${ex.code}`);
+    assert.ok(/\b(set|say|while|if|end)\b/.test(t.translated), t.translated);
+    const r = await play(`#!sdev v2\n${ex.code}`);
+    assert.equal(r.error, undefined, ex.code);
+    assert.deepEqual(r.lines, expected[k]);
+  }
+});
+
+test('journey with a personal dialect shows the dialect stage', async () => {
+  const { buildJourney } = await import('../apps/web/src/sdev/engine');
+  const j = buildJourney('магия greet(who) :: върни "Hello, " + who + "!" ;;\nвикни(greet("Ada"))', { 'магия': 'conjure', 'върни': 'yield', 'викни': 'speak' });
+  assert.equal(j.dialect?.pairs.length, 3);
+  assert.deepEqual(j.output, ['Hello, Ada!']);
+});

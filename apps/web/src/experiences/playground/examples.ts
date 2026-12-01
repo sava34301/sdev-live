@@ -178,4 +178,65 @@ board "uno" {
 }` },
 ];
 
-export const ALL_EXAMPLES: SiteExample[] = [...SLIDE_EXAMPLES, ...SITE_EXAMPLES];
+// Bonus programs for "Изпрати материал" (content/push.json).
+export const BONUS_EXAMPLES: SiteExample[] = [
+  // sdev-org/sdev: examples/oce/arduino-temp-oce.sdev (verbatim)
+  { id: 'oce-temp', file: 'arduino-temp-oce.sdev', label: 'OCE · sensor', edition: 'v1', code: `// Virtual Arduino temperature sensor + OCE automatic trend discovery
+// Demonstrates how OCE turns raw sensor readings into a live predictive law
+// without writing curve-fitting or regression equations by hand.
+
+forge readings be [20, 23, 26, 29, 32, 35]
+forge rule be oce_sequence_rule(readings)
+forge nextTemp be oce_sequence_next(readings, rule)
+
+speak("Virtual Arduino readings (°C): " + str(readings))
+speak("OCE discovered rule: " + str(rule))
+speak("Predicted next reading: " + str(nextTemp) + " °C")` },
+  // From the sdev.codes home page (§02 — Editions, Prism v2 tab), verbatim
+  { id: 'v2-factorial', file: 'factorial.sdev', label: 'Prism v2', edition: 'v2', code: `#!sdev v2
+to factorial with n
+  if n <= 1
+    return 1
+  end
+  return n * factorial(n - 1)
+end
+
+say "10! = " + str(factorial(10))` },
+  { id: 'bg-v2', file: 'prism-bg.sdev', label: 'Prism v2 · БГ', edition: 'v2', code: `#!sdev v2
+нека име бъде "Ана"
+кажи "Здравей, " + име
+нека n бъде 1
+докато n <= 3
+  кажи n * 2
+  нека n бъде n + 1
+край` },
+  { id: 'fizzbuzz-bg', file: 'fizzbuzz.sdev', label: 'FizzBuzz · БГ', edition: 'v1', code: `изкова i бъде 1
+цикъл i <= 15 ::
+  обмисли i % 15 equals 0 ::
+    кажи("FizzBuzz")
+  ;; иначе обмисли i % 3 equals 0 ::
+    кажи("Fizz")
+  ;; иначе обмисли i % 5 equals 0 ::
+    кажи("Buzz")
+  ;; иначе ::
+    кажи(i)
+  ;;
+  i бъде i + 1
+;;` },
+  // Sava's graphics.sdev from sdev.codes, with fewer steps so it draws quickly on a phone
+  { id: 'spiral', file: 'graphics.sdev', label: 'Turtle', edition: 'v1', code: `// Psychedelic Turtle Spiral
+canvas(400, 400)
+clear("#0d0d15")
+turtle()
+
+forge i be 0
+cycle i < 200 ::
+  pencolor(hue(i * 10))
+  penwidth(1 + i * 0.02)
+  forward(i * 0.7)
+  right(29)
+  i be i + 1
+;;` },
+];
+
+export const ALL_EXAMPLES: SiteExample[] = [...SLIDE_EXAMPLES, ...SITE_EXAMPLES, ...BONUS_EXAMPLES];

@@ -12,10 +12,10 @@ import { Burst } from '../../progress/Burst';
 
 const STORE = (id: string) => `sdev-live:challenge:${id}`;
 
-export default function Challenges() {
+export default function Challenges({ initial }: { initial?: string }) {
   const { lang } = useLang();
   const progress = useProgress();
-  const [open, setOpen] = useState<Challenge | null>(null);
+  const [open, setOpen] = useState<Challenge | null>(() => CHALLENGES.find((c) => c.id === initial) ?? null);
   if (open) return <ChallengeView c={open} onBack={() => setOpen(null)} onNext={() => {
     const i = CHALLENGES.findIndex((x) => x.id === open.id);
     setOpen(CHALLENGES[(i + 1) % CHALLENGES.length]);

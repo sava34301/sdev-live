@@ -7,7 +7,7 @@ import { loadDeck, type Slide } from '../slides/deck';
 import { SlideView } from '../slides/SlideView';
 import { slideOverlay } from '../slides/overlays';
 import { EXPERIENCE_SLIDE, SLIDE_IDS, initialState, type Experience, type LiveState } from '../shared/state';
-import { SCENES, cardLabel } from '../scenes/types';
+import { PUSH, cardLabel, type PushSource } from '../scenes/types';
 import { pick } from '../i18n';
 import { Stage } from '../slides/Stage';
 import '../slides/deck.css';
@@ -35,6 +35,11 @@ export default function Control() {
   const ctl = useControl((d) => navDir?.(d));
   const { state, update, key, setKey, conn, auth, phones } = ctl;
   const [deck, setDeck] = useState<Slide[] | null>(null);
+  // Bonus cards already sent in this session (only for the presenter's overview).
+  const sentKey = `sdev-live:sent:${state.sessionId}:${state.startedAt ?? 0}`;
+  const [sent, setSent] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(sentKey) ?? '[]'); } catch { return []; } });
+  useEffect(() => { try { setSent(JSON.parse(localStorage.getItem(sentKey) ?? '[]')); } catch { setSent([]); } }, [sentKey]);
+  const markSent = (k: string) => setSent((list) => { const next = list.includes(k) ? list : [...list, k]; try { localStorage.setItem(sentKey, JSON.stringify(next)); } catch { /* ignore */ } return next; });
 
   useEffect(() => { loadDeck().then(setDeck); document.title = 'SDEV — контролен панел'; }, []);
 
@@ -129,13 +134,20 @@ export default function Control() {
         </div>
 
         <div className="ctl-group">
-          <div className="ctl-label">Изпрати материал (слайд {state.slideIndex + 1})</div>
+          <div className="ctl-label">Изпрати бонус материал (слайд {state.slideIndex + 1}) — само тук, не е в сцената</div>
           <div className="ctl-cards">
-            {SCENES[state.slide].map((card, i) => card.type !== 'experience' && (
-              <button key={i} className="cbtn small" onClick={() => update((s) => ({ ...s, pushedCard: { id: `${Date.now().toString(36)}-${i}`, slide: s.slide, card: i, at: Date.now() } }))}>
-                ↑ {pick(cardLabel(card), 'bg')}
-              </button>
-            ))}
+            {(['slide', 'general'] as const).flatMap((kind) => {
+              const src: PushSource = kind === 'slide' ? state.slide : 'general';
+              return (PUSH[src] ?? []).map((card, i) => {
+                const isSent = sent.includes(`${src}:${i}`);
+                return (
+                  <button key={`${src}-${i}`} className={`cbtn small ${kind === 'general' ? 'ghost' : ''} ${isSent ? 'done' : ''}`}
+                    onClick={() => { markSent(`${src}:${i}`); update((s) => ({ ...s, pushedCard: { id: `${Date.now().toString(36)}-${i}`, slide: src, card: i, at: Date.now() } })); }}>
+                    {isSent ? '✓' : '↑'} {pick(cardLabel(card), 'bg')}{kind === 'general' ? ' · общо' : ''}
+                  </button>
+                );
+              });
+            })}
           </div>
         </div>
 

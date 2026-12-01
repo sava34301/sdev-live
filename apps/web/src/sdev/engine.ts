@@ -308,8 +308,35 @@ function trace(entry: FunctionDef, limit = 300): { steps: JStep[]; complete: boo
 
 // ---- Putting it together ---------------------------------------------------
 
-export function buildJourney(source: string): JourneyData {
-  const dialect = translateKeywords(source);
+/** Replaces a personal dialect's words with English SDEV (exact, token by token). */
+function translateCustom(source: string, words: Record<string, string>): JourneyData['dialect'] {
+  const pairs: { from: string; to: string }[] = [];
+  const seen = new Set<string>();
+  const translated = source.split(/("(?:[^"\\]|\\.)*")/).map((seg, i) => (i % 2 ? seg : seg.replace(/[\p{L}_][\p{L}\p{N}_]*/gu, (w) => {
+    const to = words[w];
+    if (!to) return w;
+    if (!seen.has(w)) { seen.add(w); pairs.push({ from: w, to }); }
+    return to;
+  }))).join('');
+  return pairs.length ? { language: 'dialect', translated, pairs } : null;
+}
+
+/** Spoken-language Prism v2 (e.g. Bulgarian) → canonical Prism v2, word by word. */
+export function translatePrism(source: string): { translated: string; language: string | null; pairs: { from: string; to: string }[] } {
+  const { translated, detectedLanguage } = translateSource(source, 'auto', { target: 'v2' });
+  const words = (t: string) => t.split(/("(?:[^"\\]|\\.)*")/).filter((_, i) => i % 2 === 0).join(' ').match(/[\p{L}_][\p{L}\p{N}_]*/gu) ?? [];
+  const a = words(source);
+  const b = words(translated);
+  const pairs: { from: string; to: string }[] = [];
+  if (a.length === b.length) {
+    const seen = new Set<string>();
+    a.forEach((w, i) => { if (w !== b[i] && !seen.has(w)) { seen.add(w); pairs.push({ from: w, to: b[i] }); } });
+  }
+  return { translated, language: detectedLanguage, pairs };
+}
+
+export function buildJourney(source: string, custom?: Record<string, string>): JourneyData {
+  const dialect = custom ? translateCustom(source, custom) : translateKeywords(source);
   const code = dialect?.translated ?? source;
   const data: JourneyData = { source, code, dialect, tokens: [], tree: null, instructions: [], steps: [], traceComplete: false, output: [] };
 

@@ -91,6 +91,7 @@
     "src/lang/dialect/spec.ts",
     "src/lang/hardware/arduino-api.ts",
     "src/lang/hardware/board-db.ts",
+    "src/lang/hardware/simulator.ts",
     "src/lang/hardware/strip.ts",
     "src/lang/hardware/transpile.ts",
     "src/lang/hardware/understand.ts",

@@ -1,5 +1,12 @@
-// Module 4: virtual board — a button that lights an LED.
-import { Led } from '../../cards/Led';
+// Module 4 (P2): virtual board on SDEV's real simulator + mini OCE sensor.
+import BoardSim from '../board/BoardSim';
+import OceSensor from '../board/OceSensor';
+
 export default function Board() {
-  return <Led />;
+  return (
+    <div className="card" style={{ display: 'grid', gap: 18 }}>
+      <BoardSim />
+      <OceSensor />
+    </div>
+  );
 }

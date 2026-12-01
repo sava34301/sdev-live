@@ -30,6 +30,7 @@ const entries = [
   'src/lang/hardware/strip.ts',
   'src/lang/hardware/transpile.ts',
   'src/lang/hardware/board-db.ts',
+  'src/lang/hardware/simulator.ts',
   'src/lang/runtime/executor.ts',
   'src/lang/runtime/bytecode.ts',
 ];

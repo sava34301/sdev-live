@@ -25,7 +25,7 @@ function spawn(): Worker {
   return w;
 }
 
-function call<T>(msg: { kind: string; code?: string }, limit = TIME_LIMIT_MS): Promise<T | 'timeout'> {
+function call<T>(msg: { kind: string; code?: string; custom?: Record<string, string> }, limit = TIME_LIMIT_MS): Promise<T | 'timeout'> {
   worker ??= spawn();
   const w = worker;
   const id = nextId++;
@@ -62,9 +62,9 @@ export async function runSdev(code: string): Promise<RunResult> {
   }
 }
 
-export async function journeyFor(code: string): Promise<JourneyData | null> {
+export async function journeyFor(code: string, custom?: Record<string, string>): Promise<JourneyData | null> {
   try {
-    const r = await call<JourneyData>({ kind: 'journey', code });
+    const r = await call<JourneyData>({ kind: 'journey', code, custom });
     return r === 'timeout' ? null : r;
   } catch {
     return null;
@@ -82,5 +82,14 @@ export async function playSdev(code: string): Promise<PlayResult> {
     return r === 'timeout' ? { ...empty, timeout: true } : r;
   } catch (e) {
     return { ...empty, error: String((e as Error).message) };
+  }
+}
+
+export async function prismTranslate(code: string): Promise<{ translated: string; language: string | null; pairs: { from: string; to: string }[] } | null> {
+  try {
+    const r = await call<{ translated: string; language: string | null; pairs: { from: string; to: string }[] }>({ kind: 'prism', code });
+    return r === 'timeout' ? null : r;
+  } catch {
+    return null;
   }
 }

@@ -7,11 +7,16 @@ import { CodeBlock } from './CodeBlock';
 import { RunnableCode } from './RunnableCode';
 import { Led } from './Led';
 import { CountUp, Editions, LEARN_LINKS, Rosetta, Targets } from './SiteCards';
+import { GlossaryTerms } from '../phone/Glossary';
+import { CHALLENGES } from '../experiences/challenges/check';
 
 const SelfHost = lazy(() => import('../experiences/journey/SelfHost'));
 const Playground = lazy(() => import('../experiences/playground/Playground'));
 const LanguageMap = lazy(() => import('../experiences/languages/LanguageMap'));
 const GuessLang = lazy(() => import('../experiences/languages/GuessLang'));
+const TimeTravel = lazy(() => import('../experiences/journey/TimeTravel'));
+const BoardSim = lazy(() => import('../experiences/board/BoardSim'));
+const OceSensor = lazy(() => import('../experiences/board/OceSensor'));
 
 export interface CardEnv {
   /** Sandbox unlocked: code cards get a "Run" button. */
@@ -20,7 +25,7 @@ export interface CardEnv {
   available: Record<Experience, boolean>;
   openExperience: (e: Experience) => void;
   /** Opens other phone overlays (challenges, progress, glossary). */
-  open?: (o: 'challenges' | 'progress' | 'glossary') => void;
+  open?: (o: 'challenges' | 'progress' | 'glossary', arg?: string) => void;
 }
 
 export function CardView({ card, env }: { card: Card; env: CardEnv }) {
@@ -133,6 +138,28 @@ export function CardView({ card, env }: { card: Card; env: CardEnv }) {
       return <Editions />;
     case 'guessLang':
       return <Suspense fallback={<div className="skeleton" style={{ height: 260 }} />}><GuessLang /></Suspense>;
+    case 'challenge': {
+      const c = CHALLENGES.find((x) => x.id === card.id);
+      if (!c) return null;
+      return (
+        <div className="card ch-push">
+          <span className="label">§ {lang === 'bg' ? 'Бонус предизвикателство' : 'Bonus challenge'}</span>
+          <h3>{pick(c.title, lang)}</h3>
+          <p className="prose">{pick(c.goal, lang)}</p>
+          {env.available.sandbox && env.open
+            ? <button className="btn btn-primary" onClick={() => env.open?.('challenges', c.id)}>{lang === 'bg' ? 'Реши го →' : 'Solve it →'}</button>
+            : <p className="note">{lang === 'bg' ? 'Отваря се, когато Сава отключи пясъчника.' : 'Opens once Sava unlocks the sandbox.'}</p>}
+        </div>
+      );
+    }
+    case 'glossary':
+      return <div className="card"><span className="label">§ {lang === 'bg' ? 'Речник' : 'Glossary'}</span><GlossaryTerms terms={card.terms} /></div>;
+    case 'timeTravel':
+      return <div className="card"><span className="label">§ Time-Travel</span><Suspense fallback={<div className="skeleton" style={{ height: 260 }} />}><TimeTravel /></Suspense></div>;
+    case 'board':
+      return <div className="card"><span className="label">§ {lang === 'bg' ? 'Виртуална платка' : 'Virtual board'}</span><Suspense fallback={<div className="skeleton" style={{ height: 300 }} />}><BoardSim /></Suspense></div>;
+    case 'oceSensor':
+      return <div className="card"><span className="label">§ {lang === 'bg' ? 'Мини OCE · виртуален сензор' : 'Mini OCE · virtual sensor'}</span><Suspense fallback={<div className="skeleton" style={{ height: 300 }} />}><OceSensor /></Suspense></div>;
     case 'challenges':
       if (!env.available.sandbox || !env.open) return null;
       return (

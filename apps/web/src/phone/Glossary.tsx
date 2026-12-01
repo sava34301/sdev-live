@@ -28,3 +28,19 @@ export default function Glossary() {
     </div>
   );
 }
+
+/** A few glossary entries inline (used by pushed "glossary" cards). */
+export function GlossaryTerms({ terms }: { terms: string[] }) {
+  const { lang } = useLang();
+  const list = terms.map((t) => TERMS.find((x) => x.term === t || x.en === t)).filter((x): x is Term => !!x);
+  return (
+    <dl className="glossary-inline">
+      {list.map((t) => (
+        <div key={t.term} className="gl-item">
+          <dt>{lang === 'bg' ? t.term : t.en}</dt>
+          <dd>{lang === 'bg' ? t.bg : t.enText}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
