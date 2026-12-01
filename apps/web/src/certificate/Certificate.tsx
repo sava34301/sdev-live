@@ -1,4 +1,5 @@
 // "Learned SDEV Basics": name → number from the server → PDF + PNG on the phone.
+import { apiUrl } from '../sync/api';
 import { useEffect, useRef, useState } from 'react';
 import config from '@content/config.json';
 import { useLang, useT, type TKey } from '../i18n';
@@ -61,7 +62,7 @@ export default function Certificate({ unlocked }: { unlocked: boolean }) {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/cert', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: cleanName(name), device: deviceId() }) });
+      const res = await fetch(apiUrl('/api/cert'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: cleanName(name), device: deviceId() }) });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (body.error === 'limit') setError(t('certLimit', { n: config.maxCertsPerDevice }));

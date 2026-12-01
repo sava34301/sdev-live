@@ -17,8 +17,11 @@ import config from '../content/config.json' with { type: 'json' };
 loadEnv();
 const PORT = Number(process.env.PORT ?? 8787);
 const DATA_DIR = path.resolve(process.env.DATA_DIR ?? 'data');
-const DIST = path.resolve(process.env.WEB_DIST ?? 'apps/web/dist');
+const DIST = path.resolve(process.env.WEB_DIST ?? 'dist');
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
+// When the site is hosted elsewhere (e.g. Cloudflare Pages), allow it to call
+// /api from the browser: ALLOWED_ORIGINS=https://sdev-live.pages.dev,https://live.sdev.codes
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 let CONTROL_KEY = process.env.CONTROL_KEY ?? '';
 if (!CONTROL_KEY) {
   if (process.env.NODE_ENV === 'production') {
@@ -134,6 +137,14 @@ function serveStatic(req: http.IncomingMessage, res: http.ServerResponse, pathna
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://local');
   const p = url.pathname;
+  const origin = String(req.headers.origin ?? '');
+  if (p.startsWith('/api/') && origin && ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+  }
   try {
     if (p === '/api/health') return send(res, 200, { ok: true, phones: phoneCount(), status: state.status });
     if (p === '/api/state' && req.method === 'GET') return send(res, 200, state);

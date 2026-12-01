@@ -122,6 +122,23 @@ Restart=always
 
 Ако лаптопът ще работи от локален сървър, а телефоните — от публичния, билдни с `VITE_SYNC_URL=wss://live.sdev.codes/ws npm run build`, за да пише контролният панел в публичния сървър.
 
+### Cloudflare Pages
+
+Сайтът може да се хоства на Cloudflare Pages. Настройки на проекта:
+
+| Настройка | Стойност |
+| --- | --- |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Root directory | (празно) |
+
+Важно: Pages хоства само статичните файлове. Синхронизацията на живо (`/ws`) и сертификатите (`/api/cert`) идват от Node сървъра (`npm start`), който трябва да работи отделно — на VPS, Render, Fly.io или на лаптопа. Тогава:
+
+- в Cloudflare Pages → Settings → Environment variables добави `VITE_API_URL=https://адрес-на-сървъра` (адресът за WebSocket се извежда от него) и пусни нов билд;
+- на сървъра добави в `.env` `ALLOWED_ORIGINS=https://твоят-проект.pages.dev` (или `https://live.sdev.codes`), за да може сайтът да вика `/api`.
+
+Без сървър слайдовете и контролният панел работят (през `BroadcastChannel` на лаптопа), но телефоните няма да се свържат и сертификатите няма да се издават.
+
 ## Съдържание (без промяна на код)
 
 | Файл | Какво съдържа |

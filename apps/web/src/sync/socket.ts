@@ -6,6 +6,9 @@ export type ConnStatus = 'connecting' | 'open' | 'closed';
 export function syncUrl(): string {
   const configured = import.meta.env.VITE_SYNC_URL as string | undefined;
   if (configured) return configured;
+  // Site on a static host (e.g. Cloudflare Pages) + server elsewhere: derive from VITE_API_URL.
+  const api = import.meta.env.VITE_API_URL as string | undefined;
+  if (api) return `${api.replace(/\/+$/, '').replace(/^http/, 'ws')}/ws`;
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${proto}//${location.host}/ws`;
 }
