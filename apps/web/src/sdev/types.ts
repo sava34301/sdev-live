@@ -53,3 +53,23 @@ export interface JourneyData {
   output: string[];
   error?: SdevErrorInfo & { stage: 'lexer' | 'parser' | 'compiler' | 'run' };
 }
+
+// ---- Playground (all editions, like the sdev.codes home page) -------------
+export type Edition = 'v1' | 'v2' | 'nosyntax' | 'ai';
+export interface GfxCommand { type: string; [key: string]: unknown }
+export interface PlayNote { line: number; from: string; to: string; why: string }
+export interface PlayResult {
+  lines: string[];
+  commands: GfxCommand[];
+  error?: string;
+  ms: number;
+  edition: Edition;
+  /** The canonical sdev the understander read (No-Syntax / sdev:ai). */
+  canonical: string | null;
+  changed: boolean;
+  notes: PlayNote[];
+  /** Arduino C++ generated from a `board` block, if any. */
+  ino?: string | null;
+  board?: string | null;
+  timeout?: boolean;
+}

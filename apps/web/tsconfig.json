@@ -1,7 +1,12 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable",
+      "WebWorker"
+    ],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
@@ -11,8 +16,30 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "allowImportingTsExtensions": true,
-    "types": ["vite/client"],
-    "paths": { "@content/*": ["../../content/*"] }
+    "types": [
+      "vite/client"
+    ],
+    "paths": {
+      "@content/*": [
+        "../../content/*"
+      ],
+      "@/integrations/supabase/client": [
+        "./src/sdev/stubs/supabase.ts"
+      ],
+      "@/lib/utils": [
+        "./src/sdev/stubs/utils.ts"
+      ],
+      "@mlc-ai/web-llm": [
+        "./src/sdev/stubs/web-llm.ts"
+      ],
+      "@/*": [
+        "../../vendor/sdev/src/*"
+      ]
+    },
+    "baseUrl": "."
   },
-  "include": ["src", "vite.config.ts"]
+  "include": [
+    "src",
+    "vite.config.ts"
+  ]
 }

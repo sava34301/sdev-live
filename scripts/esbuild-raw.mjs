@@ -15,3 +15,25 @@ export const rawPlugin = {
     }));
   },
 };
+
+/** esbuild plugin: the same '@/…' and stub aliases as apps/web/vite.config.ts. */
+export function sdevAliasPlugin(root = process.cwd()) {
+  const stubs = {
+    '@/integrations/supabase/client': 'apps/web/src/sdev/stubs/supabase.ts',
+    '@/lib/utils': 'apps/web/src/sdev/stubs/utils.ts',
+    '@mlc-ai/web-llm': 'apps/web/src/sdev/stubs/web-llm.ts',
+  };
+  return {
+    name: 'sdev-alias',
+    setup(build) {
+      build.onResolve({ filter: /^(@\/|@mlc-ai\/web-llm$|@content\/)/ }, async (args) => {
+        if (stubs[args.path]) return { path: path.resolve(root, stubs[args.path]) };
+        const target = args.path.startsWith('@content/')
+          ? path.resolve(root, 'content', args.path.slice(9))
+          : path.resolve(root, 'vendor/sdev/src', args.path.slice(2));
+        const r = await build.resolve('./' + path.basename(target), { resolveDir: path.dirname(target), kind: args.kind });
+        return r.errors.length ? { path: target } : { path: r.path };
+      });
+    },
+  };
+}

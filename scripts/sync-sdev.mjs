@@ -23,15 +23,31 @@ const entries = [
   'src/lang/runtime/interpreter.ts',
   'src/lang/tools/translator.ts',
   'src/lang/tools/translator-v2.ts',
+  // Same engine as the sdev.codes home page playground (src/components/home/engine.ts):
+  'src/lang/stdlib/graphics.ts',
+  'src/lang/stdlib/web.ts',
+  'src/lang/agent/index.ts',
+  'src/lang/hardware/strip.ts',
+  'src/lang/hardware/transpile.ts',
+  'src/lang/hardware/board-db.ts',
+  'src/lang/runtime/executor.ts',
+  'src/lang/runtime/bytecode.ts',
 ];
+// Imports that only the IDE's online features use (cloud AI brain, accounts,
+// shared libraries). SDEV Live maps them to local stubs (apps/web/src/sdev/stubs)
+// in vite.config.ts, so nothing leaves the phone.
+const STUBBED = ['@/integrations/supabase/client', '@/lib/utils', '@mlc-ai/web-llm'];
+// Extra files loaded at run time, not through imports.
+const ASSETS = [['bin/sdev-seed.wasm', 'apps/web/public/wasm/sdev-seed.wasm']];
 const out = path.resolve('vendor/sdev');
 const seen = new Set();
 
 function resolve(from, spec) {
   const clean = spec.replace(/\?raw$/, '');
+  if (STUBBED.includes(clean) || clean.startsWith('node:')) return null;
   if (!clean.startsWith('.') && !clean.startsWith('@/')) return null;
   const base = clean.startsWith('@/') ? path.join(root, 'src', clean.slice(2)) : path.resolve(path.dirname(from), clean);
-  for (const c of [base, `${base}.ts`, `${base}/index.ts`]) {
+  for (const c of [base, `${base}.ts`, `${base}.mjs`, `${base}/index.ts`]) {
     if (fs.existsSync(c) && fs.statSync(c).isFile()) return c;
   }
   throw new Error(`Cannot resolve ${spec} from ${from}`);
@@ -39,11 +55,11 @@ function resolve(from, spec) {
 function walk(file) {
   if (seen.has(file)) return;
   seen.add(file);
-  if (!file.endsWith('.ts')) return;
+  if (!/\.(ts|mjs)$/.test(file)) return;
   const src = fs.readFileSync(file, 'utf8');
-  const re = /(?:import|export)\s+(?:type\s+)?[^'"]*?from\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)|import\s+['"]([^'"]+)['"]/g;
+  const re = /(?:import|export)\s+(?:type\s+)?[^'"]*?from\s*['"]([^'"]+)['"]|import\(\s*(?:\/\*[^*]*\*\/\s*)?['"]([^'"]+)['"]\s*\)|import\s+['"]([^'"]+)['"]|new URL\(\s*['"](\.[^'"]+)['"]\s*,\s*import\.meta\.url/g;
   for (const m of src.matchAll(re)) {
-    const r = resolve(file, m[1] ?? m[2] ?? m[3]);
+    const r = resolve(file, m[1] ?? m[2] ?? m[3] ?? m[4]);
     if (r) walk(r);
   }
 }
@@ -54,6 +70,10 @@ for (const f of seen) {
   const rel = path.relative(root, f);
   fs.mkdirSync(path.join(out, path.dirname(rel)), { recursive: true });
   fs.copyFileSync(f, path.join(out, rel));
+}
+for (const [from, to] of ASSETS) {
+  fs.mkdirSync(path.dirname(path.resolve(to)), { recursive: true });
+  fs.copyFileSync(path.join(root, from), path.resolve(to));
 }
 let commit = 'unknown';
 try { commit = execSync('git rev-parse HEAD', { cwd: root }).toString().trim(); } catch { /* not a git checkout */ }

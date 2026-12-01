@@ -1,6 +1,6 @@
 // Main-thread side of the SDEV worker: one warm worker, a 3 s time limit per
 // request, and a fresh worker after a timeout.
-import type { JourneyData, RunResult } from './types';
+import type { JourneyData, PlayResult, RunResult } from './types';
 
 export const TIME_LIMIT_MS = 3000;
 
@@ -68,5 +68,19 @@ export async function journeyFor(code: string): Promise<JourneyData | null> {
     return r === 'timeout' ? null : r;
   } catch {
     return null;
+  }
+}
+
+/** Prism v2 compiles with the self-hosted compiler first — give it longer. */
+export const V2_LIMIT_MS = 12_000;
+
+export async function playSdev(code: string): Promise<PlayResult> {
+  const v2 = code.trimStart().startsWith('#!sdev v2');
+  const empty: PlayResult = { lines: [], commands: [], ms: 0, edition: v2 ? 'v2' : 'v1', canonical: null, changed: false, notes: [] };
+  try {
+    const r = await call<PlayResult>({ kind: 'play', code }, v2 ? V2_LIMIT_MS : TIME_LIMIT_MS);
+    return r === 'timeout' ? { ...empty, timeout: true } : r;
+  } catch (e) {
+    return { ...empty, error: String((e as Error).message) };
   }
 }

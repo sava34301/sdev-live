@@ -23,11 +23,12 @@ const sdevLanguage = StreamLanguage.define<St>({
   token(stream, state) {
     if (state.inString) return readString(stream, state);
     if (stream.eatSpace()) return null;
+    if (stream.sol() && (stream.match('#!') || stream.match('!#'))) { stream.skipToEnd(); return 'meta'; }
     if (stream.match('//') || stream.match('#')) { stream.skipToEnd(); return 'comment'; }
     const ch = stream.peek()!;
     if (ch === '"' || ch === "'") { stream.next(); state.inString = ch; return readString(stream, state); }
     if (stream.match(/^\d+(\.\d+)?/)) return 'number';
-    if (stream.match('::') || stream.match(';;')) return 'punctuation';
+    if (stream.match('::') || stream.match(';;') || stream.match('|>')) return 'punctuation';
     const w = stream.match(/^[\p{L}_][\p{L}\p{N}_]*/u) as RegExpMatchArray | null;
     if (w) return KEYWORDS.has(w[0]) ? 'keyword' : BUILTINS.has(w[0]) ? 'function' : 'variableName';
     if (stream.match(/^(->|<=|>=|[+\-*/%<>=!→])/)) return 'operator';
@@ -37,25 +38,31 @@ const sdevLanguage = StreamLanguage.define<St>({
   languageData: { commentTokens: { line: '//' } },
 });
 
+// The sdev.codes editor palette (src/components/home/SdevCode.tsx).
 const highlight = HighlightStyle.define([
-  { tag: tags.keyword, color: 'var(--c-blue)', fontWeight: '700' },
-  { tag: tags.function(tags.variableName), color: 'var(--c-green-ink)' },
-  { tag: tags.string, color: 'var(--c-string)' },
-  { tag: tags.number, color: 'var(--c-number)' },
-  { tag: tags.comment, color: 'var(--muted)', fontStyle: 'italic' },
-  { tag: tags.punctuation, color: 'var(--c-blue)', fontWeight: '700' },
-  { tag: tags.operator, color: 'var(--muted-strong)' },
+  { tag: tags.keyword, color: '#3DDC97', fontWeight: '500' },
+  { tag: tags.function(tags.variableName), color: '#F4F1EA' },
+  { tag: tags.variableName, color: '#CFD6D2' },
+  { tag: tags.string, color: '#E9C46A' },
+  { tag: tags.number, color: '#8FD3FF' },
+  { tag: tags.comment, color: '#7D8783', fontStyle: 'italic' },
+  { tag: tags.meta, color: '#CDFF29', fontWeight: '600' },
+  { tag: tags.punctuation, color: '#CDFF29' },
+  { tag: tags.operator, color: '#CDFF29' },
 ]);
 
 const theme = EditorView.theme({
-  '&': { fontSize: '15px', background: 'var(--code-bg)', color: 'var(--text)', borderRadius: '14px' },
-  '.cm-content': { fontFamily: "'JetBrains Mono', ui-monospace, monospace", padding: '12px 0', caretColor: 'var(--c-blue)' },
-  '.cm-gutters': { background: 'transparent', border: 'none', color: 'var(--muted)' },
-  '.cm-activeLine': { background: 'var(--active-line)' },
-  '.cm-activeLineGutter': { background: 'transparent', color: 'var(--text)' },
-  '&.cm-focused': { outline: '2px solid var(--c-blue)' },
-  '.cm-scroller': { lineHeight: '1.6' },
-});
+  '&': { fontSize: '14px', background: '#0E1010', color: '#CFD6D2', borderRadius: '14px' },
+  '.cm-content': { fontFamily: "'JetBrains Mono', ui-monospace, monospace", padding: '12px 0', caretColor: '#CDFF29' },
+  '.cm-cursor': { borderLeftColor: '#CDFF29', borderLeftWidth: '2px' },
+  '.cm-gutters': { background: 'transparent', border: 'none', color: '#5D6662' },
+  '.cm-activeLine': { background: 'rgba(205, 255, 41, .06)' },
+  '.cm-activeLineGutter': { background: 'transparent', color: '#CDFF29' },
+  '&.cm-focused': { outline: 'none' },
+  '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': { background: 'rgba(205, 255, 41, .25) !important' },
+  '.cm-matchingBracket': { background: 'rgba(205, 255, 41, .2)', color: '#fff' },
+  '.cm-scroller': { lineHeight: '1.65' },
+}, { dark: true });
 
 export function createEditor(parent: HTMLElement, doc: string, onChange: (code: string) => void, onRun: () => void): EditorView {
   return new EditorView({

@@ -1,52 +1,57 @@
-/* Design tokens: the presentation's palette ("Paper & Ink"). */
+/* Design tokens: the sdev.codes "Paper & Ink" system (sdev-org/sdev src/index.css). */
 :root {
-  --c-blue: #2F5BFF;
-  --c-yellow: #FFD23F;
-  --c-green: #1DB36B;
-  --c-ink: #141414;
-  --c-paper: #FAFAF7;
-  --c-red: #E5484D;
+  --paper: #F7F6F2;
+  --ink: #13161B;
+  --lime: #CDFF29;
+  --green: #0A714E;          /* --primary */
+  --green-bright: #3DDC97;   /* keywords on ink */
+  --red: #D7322B;
 
-  --bg: #FAFAF7;
-  --surface: #FFFFFF;
-  --surface-2: #F0F0EA;
-  --text: #141414;
-  --muted: #5B5F66;
-  --muted-strong: #3A3D42;
-  --line: #E2E2DA;
-  --code-bg: #F3F3EC;
-  --active-line: rgba(47, 91, 255, .06);
-  --c-string: #A35200;
-  --c-number: #7A3FD1;
-  --c-green-ink: #0E7C47;
-  --shadow: 0 1px 2px rgba(20, 20, 20, .06), 0 8px 24px rgba(20, 20, 20, .06);
-  --radius: 18px;
-  --font: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --bg: var(--paper);
+  --card: #FFFFFF;
+  --secondary: #E8E6E0;
+  --muted-bg: #EEECE7;
+  --text: var(--ink);
+  --muted: #545964;
+  --muted-strong: #2F343C;
+  --line: #DBD8D1;
+  --line-strong: rgba(19, 22, 27, .2);
+  --primary: var(--green);
+  --on-primary: #FFFFFF;
+  --shadow: 0 1px 0 rgba(19, 22, 27, .04), 0 12px 32px -18px rgba(19, 22, 27, .25);
+  --radius: 16px;
+
+  /* Code panels are always "ink", like the site's editor frames. */
+  --code-bg: #0E1010;
+  --code-line: #2C302F;
+  --code-text: #CFD6D2;
+  --code-dim: #5D6662;
+
+  --font: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --display: 'SDEV Display', 'Geist', system-ui, sans-serif;
+  --serif: 'SDEV Serif', 'Instrument Serif', Georgia, serif;
+  --label: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
+  --mono: 'JetBrains Mono', 'Geist Mono', ui-monospace, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.16, 1, .3, 1);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0F0F10;
-    --surface: #1A1A1C;
-    --surface-2: #232326;
-    --text: #FAFAF7;
-    --muted: #A2A6AD;
-    --muted-strong: #C9CCD1;
-    --line: #2C2C30;
-    --code-bg: #161618;
-    --active-line: rgba(122, 150, 255, .10);
-    --c-blue: #6E8BFF;
-    --c-string: #FFB070;
-    --c-number: #C3A4FF;
-    --c-green-ink: #4AD992;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .3);
+    --bg: #0E1010;
+    --card: #151817;
+    --secondary: #212524;
+    --muted-bg: #1E2120;
+    --text: #F1F1EE;
+    --muted: #A9A9A2;
+    --muted-strong: #D4D4CE;
+    --line: #2C302F;
+    --line-strong: rgba(241, 241, 238, .22);
+    --primary: #26C485;
+    --on-primary: #0E1010;
+    --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 16px 40px -20px rgba(0, 0, 0, .6);
+    --code-bg: #090B0B;
     color-scheme: dark;
   }
-}
-:root[data-theme="dark"] {
-  --bg: #0F0F10; --surface: #1A1A1C; --surface-2: #232326; --text: #FAFAF7; --muted: #A2A6AD; --muted-strong: #C9CCD1;
-  --line: #2C2C30; --code-bg: #161618; --c-blue: #6E8BFF; color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -55,23 +60,39 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 400 17px/1.5 var(--font);
+  font: 400 16px/1.55 var(--font);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
+::selection { background: var(--lime); color: var(--ink); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 img { max-width: 100%; display: block; }
-a { color: var(--c-blue); }
+a { color: var(--primary); }
 .mono, code, pre { font-family: var(--mono); }
 .muted { color: var(--muted); }
 .center { text-align: center; }
 .boot { min-height: 100vh; background: var(--bg); }
-:focus-visible { outline: 3px solid var(--c-blue); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Site typography helpers */
+.display { font-family: var(--display); font-weight: 800; letter-spacing: -0.04em; line-height: .95; }
+.serif-i { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: var(--primary); }
+.label { font-family: var(--label); font-size: 11px; text-transform: uppercase; letter-spacing: .18em; color: var(--muted); }
+.lime-block { display: inline-block; width: .42em; height: .78em; background: var(--lime); vertical-align: baseline; margin-left: .08em; animation: blink-block 1.1s steps(1) infinite; }
+@keyframes blink-block { 50% { opacity: 0; } }
+.dots { background-image: radial-gradient(color-mix(in srgb, var(--text) 12%, transparent) 1px, transparent 1px); background-size: 22px 22px; }
+
+/* Scroll reveal & headline masks (same timings as sdev.codes) */
+.rv { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0ms); }
+.rv.in { opacity: 1; transform: none; }
+.mask-line { display: block; overflow: hidden; padding-bottom: .06em; }
+.mask-line > span { display: block; animation: mask-up 1s var(--ease) both; animation-delay: var(--d, 0ms); }
+@keyframes mask-up { from { transform: translateY(105%); } to { transform: none; } }
 
 .skeleton {
   border-radius: var(--radius);
-  background: linear-gradient(90deg, var(--surface-2), var(--surface), var(--surface-2));
+  background: linear-gradient(90deg, var(--muted-bg), var(--card), var(--muted-bg));
   background-size: 200% 100%;
   animation: shimmer 1.2s infinite linear;
 }
@@ -79,6 +100,8 @@ a { color: var(--c-blue); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .rv { opacity: 1; transform: none; }
 }
+
 /* Show exactly what people type: no "<=" → "≤" ligatures in code. */
 code, pre, .cm-content, .mono, input { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }

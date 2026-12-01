@@ -14,7 +14,13 @@ export type Card =
   | { type: 'expandable'; title: Localized; body: Localized; code?: string; runnable?: boolean }
   | { type: 'experience'; experience: Experience }
   | { type: 'selfhost' }
-  | { type: 'led' };
+  | { type: 'led' }
+  | { type: 'playground'; examples?: string[]; title?: Localized }
+  | { type: 'languages' }
+  | { type: 'editions' }
+  | { type: 'rosetta' }
+  | { type: 'targets' }
+  | { type: 'learn' };
 
 export type Scenes = Record<SlideId, Card[]>;
 export const SCENES = scenesJson as unknown as Scenes;
@@ -32,5 +38,11 @@ export function cardLabel(card: Card): Localized {
     case 'experience': return card.experience;
     case 'selfhost': return { bg: 'Самокомпилиране (анимация)', en: 'Self-compilation (animation)' };
     case 'led': return { bg: 'Светодиод', en: 'LED' };
+    case 'playground': return card.title ?? { bg: 'Пусни истински код', en: 'Run real code' };
+    case 'languages': return { bg: '26 езика (карта)', en: '26 languages (map)' };
+    case 'editions': return { bg: 'Петте издания', en: 'The five editions' };
+    case 'rosetta': return { bg: 'v1 → Prism v2', en: 'v1 → Prism v2' };
+    case 'targets': return { bg: 'Шест цели', en: 'Six targets' };
+    case 'learn': return { bg: 'Връзки към sdev.codes', en: 'Links to sdev.codes' };
   }
 }

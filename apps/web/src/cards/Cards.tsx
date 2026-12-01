@@ -6,8 +6,11 @@ import type { Experience } from '../shared/state';
 import { CodeBlock } from './CodeBlock';
 import { RunnableCode } from './RunnableCode';
 import { Led } from './Led';
+import { CountUp, Editions, LEARN_LINKS, Rosetta, Targets } from './SiteCards';
 
 const SelfHost = lazy(() => import('../experiences/journey/SelfHost'));
+const Playground = lazy(() => import('../experiences/playground/Playground'));
+const LanguageMap = lazy(() => import('../experiences/languages/LanguageMap'));
 
 export interface CardEnv {
   /** Sandbox unlocked: code cards get a "Run" button. */
@@ -72,7 +75,7 @@ export function CardView({ card, env }: { card: Card; env: CardEnv }) {
         <dl className="card card-facts">
           {card.items.map((f, i) => (
             <div key={i}>
-              <dt>{f.value}</dt>
+              <dt><CountUp value={f.value} /></dt>
               <dd>{pick(f.label, lang)}</dd>
             </div>
           ))}
@@ -108,6 +111,36 @@ export function CardView({ card, env }: { card: Card; env: CardEnv }) {
       );
     case 'led':
       return <Led />;
+    case 'playground':
+      return (
+        <div className="card card-play">
+          <span className="label">§ {lang === 'bg' ? 'Истински компилатор. Тук.' : 'Real compiler. Right here.'}</span>
+          {card.title && <h3>{pick(card.title, lang)}</h3>}
+          <Suspense fallback={<div className="skeleton" style={{ height: 300 }} />}><Playground ids={card.examples} /></Suspense>
+        </div>
+      );
+    case 'languages':
+      return (
+        <div className="card">
+          <span className="label">§ {lang === 'bg' ? 'Един език, 26 начина да го пишеш' : 'One language, twenty-six ways to write it'}</span>
+          <Suspense fallback={<div className="skeleton" style={{ height: 300 }} />}><LanguageMap /></Suspense>
+        </div>
+      );
+    case 'editions':
+      return <Editions />;
+    case 'rosetta':
+      return <Rosetta />;
+    case 'targets':
+      return <Targets />;
+    case 'learn':
+      return (
+        <div className="card learn">
+          <span className="label">§ {lang === 'bg' ? 'Всичко е отворено за четене' : 'Everything is open to read'}</span>
+          {LEARN_LINKS.map((l) => (
+            <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer"><span>{pick(l.title, lang)}</span><span aria-hidden="true">↗</span></a>
+          ))}
+        </div>
+      );
   }
 }
 

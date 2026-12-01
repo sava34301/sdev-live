@@ -11,7 +11,7 @@ export const KEYWORDS = new Set([
   'self', 'super', 'async', 'await', 'yep', 'true', 'nope', 'false', 'none', 'null', 'also', 'and', 'either', 'or',
   'not', 'equals', 'is', 'board',
   // Prism v2
-  'set', 'to', 'say', 'end', 'with', 'fn', 'each', 'repeat', 'times',
+  'set', 'to', 'say', 'end', 'with', 'fn', 'repeat', 'times', 'kind', 'make', 'capture', 'call', 'throw', 'use', 'shape',
   // Bulgarian
   'изкова', 'изковай', 'създай', 'нека', 'бъде', 'извикай', 'функция', 'върни', 'обмисли', 'ако', 'иначе', 'цикъл',
   'докато', 'повтаряй', 'обходи', 'през', 'вътре', 'прекъсни', 'спри', 'прескочи', 'продължи', 'клас', 'опитай',
@@ -24,7 +24,7 @@ export const BUILTINS = new Set([
   'pin', 'wait', 'serial', 'output', 'write', 'high', 'low', 'print', 'console', 'std', 'cout', 'include', 'int', 'main',
 ]);
 
-export type TokKind = 'kw' | 'fn' | 'str' | 'num' | 'com' | 'op' | 'punct' | 'text';
+export type TokKind = 'kw' | 'fn' | 'str' | 'num' | 'com' | 'hdr' | 'op' | 'punct' | 'text';
 export interface Tok { kind: TokKind; text: string }
 
 const WORD = /^[\p{L}_][\p{L}\p{N}_]*/u;
@@ -39,6 +39,10 @@ export function highlightLine(line: string): Tok[] {
   };
   while (i < line.length) {
     const rest = line.slice(i);
+    if (i === 0 && (rest.startsWith('#!') || rest.startsWith('!#'))) {
+      push('hdr', rest);
+      break;
+    }
     if (rest.startsWith('//') || (rest.startsWith('#') && !rest.startsWith('#include'))) {
       push('com', rest);
       break;
@@ -64,7 +68,7 @@ export function highlightLine(line: string): Tok[] {
       i += word.length;
       continue;
     }
-    if (rest.startsWith('::') || rest.startsWith(';;')) {
+    if (rest.startsWith('::') || rest.startsWith(';;') || rest.startsWith('|>')) {
       push('punct', rest.slice(0, 2));
       i += 2;
       continue;

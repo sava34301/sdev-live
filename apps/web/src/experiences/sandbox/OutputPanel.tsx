@@ -15,7 +15,7 @@ export function OutputPanel({ result }: { result: RunResult }) {
   return (
     <div className="output" role="status" aria-live="polite">
       <div className="output-head">{t('output')}{typeof result.ms === 'number' && <span className="ms">{Math.round(result.ms)} ms</span>}</div>
-      {result.output.length > 0 && <pre className="output-lines">{result.output.join('\n')}</pre>}
+      {result.output.length > 0 && <pre className="output-lines">{result.output.map((l, i) => <span key={i} className="ol" style={{ animationDelay: `${Math.min(i, 20) * 40}ms` }}>{l}</span>)}</pre>}
       {result.ok && result.output.length === 0 && <p className="muted">{t('noOutput')}</p>}
       {result.truncated && <p className="muted">{t('outputCut', { n: MAX_OUTPUT })}</p>}
       {result.timeout && <p className="output-error">{t('tooLong')}</p>}

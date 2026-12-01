@@ -46,7 +46,17 @@ export default defineConfig({
   root,
   publicDir: path.join(root, 'public'),
   plugins: [react(), offlineAndGzip()],
-  resolve: { alias: { '@content': path.resolve(root, '../../content') } },
+  resolve: {
+    alias: [
+      { find: '@content', replacement: path.resolve(root, '../../content') },
+      // The vendored SDEV sources use the IDE's '@/…' paths. Online-only
+      // modules map to local stubs so nothing leaves the phone.
+      { find: '@/integrations/supabase/client', replacement: path.resolve(root, 'src/sdev/stubs/supabase.ts') },
+      { find: '@/lib/utils', replacement: path.resolve(root, 'src/sdev/stubs/utils.ts') },
+      { find: '@mlc-ai/web-llm', replacement: path.resolve(root, 'src/sdev/stubs/web-llm.ts') },
+      { find: /^@\/(.*)$/, replacement: path.resolve(root, '../../vendor/sdev/src') + '/$1' },
+    ],
+  },
   worker: { format: 'es' },
   build: {
     outDir: path.join(root, 'dist'),

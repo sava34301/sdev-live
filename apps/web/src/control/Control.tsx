@@ -80,6 +80,16 @@ export default function Control() {
             {state.status === 'waiting' && <button className="cbtn primary" onClick={() => update((s) => ({ ...s, status: 'live', startedAt: Date.now() }))}>▶ Започни</button>}
             <button className="cbtn primary" onClick={() => nav(1)} disabled={state.slideIndex === SLIDE_IDS.length - 1}>Следващ →</button>
           </div>
+          <div className="ctl-strip" role="list" aria-label="Всички слайдове">
+            {deck?.map((d) => (
+              <button key={d.id} role="listitem" className={`ctl-mini ${d.index === state.slideIndex ? 'on' : ''}`} title={`${d.index + 1}. ${d.title}`}
+                onClick={() => update((s) => goTo(s, d.index))}>
+                <SlideView slide={d} />
+                <span className="ctl-mini-n">{d.index + 1}</span>
+                {Object.values(EXPERIENCE_SLIDE).includes(d.id) && <span className="ctl-mini-dot" aria-label="голямо преживяване" />}
+              </button>
+            ))}
+          </div>
         </section>
 
         <section className="ctl-side">
@@ -87,6 +97,13 @@ export default function Control() {
           <div className="ctl-thumb small">{next ? <SlideView slide={next} /> : <div className="ctl-end">Край</div>}</div>
           <div className="ctl-label">Бележки</div>
           <div className="ctl-notes">{slide?.notes}</div>
+        </section>
+
+        <section className="ctl-phone">
+          <div className="ctl-label">Телефонът сега</div>
+          <div className="phone-frame">
+            <iframe src="/?preview" title="Какво виждат телефоните" loading="lazy" />
+          </div>
         </section>
       </div>
 
