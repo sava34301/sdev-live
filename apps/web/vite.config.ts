@@ -37,7 +37,7 @@ function offlineAndGzip(): Plugin {
           else if (/\.(js|css|html|json|svg|vtt|txt)$/.test(e.name)) fs.writeFileSync(`${p}.gz`, zlib.gzipSync(fs.readFileSync(p), { level: 9 }));
         }
       };
-      gzip(out);
+      if (!process.env.CF_PAGES) gzip(out);
     },
   };
 }
@@ -59,7 +59,8 @@ export default defineConfig({
   },
   worker: { format: 'es' },
   build: {
-    outDir: path.join(root, 'dist'),
+    // Repo-root dist/ — what static hosts such as Cloudflare Pages expect.
+    outDir: path.resolve(root, '../../dist'),
     emptyOutDir: true,
     target: 'es2020',
     assetsInlineLimit: 0,

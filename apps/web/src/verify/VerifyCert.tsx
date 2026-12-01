@@ -1,4 +1,5 @@
 // /cert/<number> — public check page linked from the certificate's QR code.
+import { apiUrl } from '../sync/api';
 import { useEffect, useState } from 'react';
 import { useLang, useT } from '../i18n';
 import { formatDate } from '../certificate/render';
@@ -12,7 +13,7 @@ export default function VerifyCert({ id }: { id: string }) {
   const { lang } = useLang();
   const [state, setState] = useState<'loading' | 'missing' | { name: string; date: string; id: string }>('loading');
   useEffect(() => {
-    fetch(`/api/cert/${encodeURIComponent(id)}`)
+    fetch(apiUrl(`/api/cert/${encodeURIComponent(id)}`))
       .then((r) => (r.ok ? r.json() : null))
       .then((c) => setState(c ? c : 'missing'))
       .catch(() => setState('missing'));
