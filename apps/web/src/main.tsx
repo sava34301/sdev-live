@@ -2,6 +2,7 @@ import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { LangContext, initialLang, type Lang } from './i18n';
 import './styles/fonts.css';
+import './styles/site-fonts.css';
 import './styles/base.css';
 
 // Each view is its own chunk: phones never download the slides or the panel.
@@ -16,7 +17,8 @@ function route(): JSX.Element {
   if (path === '/control') return <Control />;
   const cert = /^\/cert\/([A-Za-z0-9-]{4,32})$/.exec(path);
   if (cert) return <VerifyCert id={cert[1]} />;
-  return <Phone />;
+  // /?preview — the control panel's live phone preview (not counted as a phone).
+  return <Phone preview={new URLSearchParams(location.search).has('preview')} />;
 }
 
 function App() {

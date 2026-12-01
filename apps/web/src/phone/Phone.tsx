@@ -10,6 +10,8 @@ import { CardView, type CardEnv } from '../cards/Cards';
 import { LangSwitch } from './LangSwitch';
 import { Logo } from './Logo';
 import { ErrorBoundary } from './ErrorBoundary';
+import { AccentTitle, HeroTitle, Marquee, Stats } from './Hero';
+import { LEARN_LINKS } from '../cards/SiteCards';
 import config from '@content/config.json';
 import './phone.css';
 
@@ -29,10 +31,10 @@ function useStored<T>(key: string, initial: T): [T, (v: T) => void] {
   return [v, (nv: T) => { setV(nv); try { localStorage.setItem(key, JSON.stringify(nv)); } catch { /* ignore */ } }];
 }
 
-export default function Phone() {
+export default function Phone({ preview = false }: { preview?: boolean }) {
   const t = useT();
   const { lang } = useLang();
-  const { state, conn } = useLiveState('phone');
+  const { state, conn } = useLiveState(preview ? 'present' : 'phone', preview);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [followFrom, setFollowFrom] = useState<number | null>(null);
   const [sheet, setSheet] = useState<PushedCard | null>(null);
@@ -82,7 +84,7 @@ export default function Phone() {
 
   // The certificate surprise, once.
   useEffect(() => {
-    if (state.unlocked.certificate && !certSeen) {
+    if (state.unlocked.certificate && !certSeen && !preview) {
       setCertSeen(true);
       setOverlay('certificate');
     }
@@ -101,6 +103,10 @@ export default function Phone() {
 
       {state.status === 'live' && (
         <main className="scene" ref={sceneRef} key={state.slide} aria-live="polite">
+          <header className="scene-head">
+            <span className="label">§{String(state.slideIndex + 1).padStart(2, '0')} — {lang === 'bg' ? 'слайд' : 'slide'} {state.slideIndex + 1} / {SLIDE_IDS.length}</span>
+            <AccentTitle text={pick(SLIDE_TITLES[state.slide], lang)} />
+          </header>
           {SCENES[state.slide].map((card, i) => <ErrorBoundary key={`${state.slide}-${i}`}><CardView card={card} env={env} /></ErrorBoundary>)}
         </main>
       )}
@@ -179,6 +185,7 @@ function TopBar({ state, conn }: { state: LiveState; conn: string }) {
       <LangSwitch />
       {conn !== 'open' && <div className="conn-banner" role="status">{conn === 'connecting' ? t('connecting') : t('reconnecting')}</div>}
       {state.panic && live && <div className="panic-banner" role="status">{t('panicNote')}</div>}
+      {live && <span className="slide-progress" style={{ width: `${((state.slideIndex + 1) / SLIDE_IDS.length) * 100}%` }} aria-hidden="true" />}
     </header>
   );
 }
@@ -188,10 +195,18 @@ function Waiting() {
   const { lang } = useLang();
   return (
     <main className="waiting">
-      <Logo />
-      <h1>{t('waitingTitle')}</h1>
-      <p>{t('waitingBody')}</p>
-      <p className="event">{pick(config.eventName, lang)}</p>
+      <div className="eyebrow"><span className="label">SDEV 5.1.0</span><span className="label">{lang === 'bg' ? '26 езика · WebAssembly' : '26 languages · WebAssembly'}</span></div>
+      {lang === 'bg'
+        ? <HeroTitle lines={['Пиши код', 'така, както']} accent="говориш." />
+        : <HeroTitle lines={['Write code', 'the way you']} accent="speak." />}
+      <p className="hero-sub">{lang === 'bg' ? 'SDEV е език за програмиране, който се чете като обикновен език, работи веднага в браузъра и се компилира до бързи програми. Дори компилаторът му е написан на SDEV.' : 'sdev is a programming language that reads like everyday language, runs instantly in your browser, and compiles to fast native programs. Even its own compiler is written in sdev.'}</p>
+      <div className="hero-wait" role="status">
+        <span className="pulse-dot" aria-hidden="true" />
+        <div><strong>{t('waitingTitle')}</strong><p>{t('waitingBody')}</p></div>
+      </div>
+      <Marquee />
+      <Stats />
+      <p className="label">{pick(config.eventName, lang)}</p>
       <LangSwitch big />
     </main>
   );
@@ -225,19 +240,30 @@ function Ended({ env, onCertificate }: { env: CardEnv; onCertificate: () => void
   return (
     <main className="ended">
       <section className="ended-hero">
-        <h1>{t('endedTitle')}</h1>
+        <span className="label">§15 — {lang === 'bg' ? 'край' : 'the end'}</span>
+        <h1 className="display">{lang === 'bg' ? <>Първата ти програма е <span className="serif-i">на един клик.</span></> : <>Your first program is <span className="serif-i">one click away.</span></>}</h1>
         <p>{t('endedBody')}</p>
         <div className="ended-actions">
           <button className="btn btn-primary btn-big" onClick={onCertificate}>{t('getCertificate')}</button>
-          <a className="btn btn-ghost" href={config.sdevSite} target="_blank" rel="noopener noreferrer">{t('visitSdev')} ↗</a>
+          <a className="btn btn-ghost" href={`${config.sdevSite}/ide`} target="_blank" rel="noopener noreferrer">{lang === 'bg' ? 'Отвори IDE-то' : 'Open the IDE'} ↗</a>
         </div>
       </section>
+      <div className="section-head"><span className="label">§ {t('endedTitle')}</span></div>
       {SLIDE_IDS.map((id, i) => (
         <details key={id} className="tl-slide">
           <summary><span className="num">{String(i + 1).padStart(2, '0')}</span> {pick(SLIDE_TITLES[id], lang)}</summary>
-          {SCENES[id].map((card, k) => <CardView key={k} card={card} env={env} />)}
+          {SCENES[id].map((card, k) => <ErrorBoundary key={k}><CardView card={card} env={env} /></ErrorBoundary>)}
         </details>
       ))}
+      <footer className="footer">
+        <span className="logo"><span className="logo-tile">S.</span><span className="logo-word">sdev</span></span>
+        <p>{lang === 'bg' ? 'Самохостващ се език за програмиране. Пиши с обикновени думи, пускай го в браузъра или като нативна програма.' : 'A self-hosting programming language. Write in plain words, run it in the browser or as a native program.'}</p>
+        <div className="footer-cols">
+          <div><span className="label">{lang === 'bg' ? 'Научи' : 'Learn'}</span><ul>{LEARN_LINKS.slice(0, 6).map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer">{pick(l.title, lang)}</a></li>)}</ul></div>
+          <div><span className="label">{lang === 'bg' ? 'Екосистема' : 'Ecosystem'}</span><ul>{LEARN_LINKS.slice(6).map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer">{pick(l.title, lang)}</a></li>)}</ul></div>
+        </div>
+        <p className="big-serif">{lang === 'bg' ? 'Компилиран от самия себе си, байт по байт.' : 'Compiled by itself, byte for byte.'}</p>
+      </footer>
     </main>
   );
 }

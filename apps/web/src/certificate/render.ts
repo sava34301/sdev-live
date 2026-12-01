@@ -1,6 +1,6 @@
 // Draws the certificate on a canvas: A4 landscape at 300 dpi (3508 × 2480).
 // The same drawing is used for the live preview, the PNG and the PDF, so
-// Cyrillic names come out right everywhere (Inter Tight is a web font here).
+// Cyrillic names come out right everywhere (the site fonts are web fonts here, with Cyrillic).
 import QRCode from 'qrcode';
 import config from '@content/config.json';
 import partnersFile from '@content/partners.json';
@@ -10,7 +10,12 @@ import { DICTS } from '../i18n';
 export const CERT_W = 3508;
 export const CERT_H = 2480;
 
-const C = { blue: '#2F5BFF', yellow: '#FFD23F', green: '#1DB36B', ink: '#141414', paper: '#FAFAF7', muted: '#5B5F66' };
+// sdev.codes palette (Paper & Ink).
+const C = { green: '#0A714E', lime: '#CDFF29', ink: '#13161B', paper: '#F7F6F2', muted: '#545964', line: '#DBD8D1' };
+const DISPLAY = '"SDEV Display", "Geist", Arial, sans-serif';
+const BODY = '"Geist", Arial, sans-serif';
+const SERIF = '"SDEV Serif", Georgia, serif';
+const LABEL = '"Geist Mono", "JetBrains Mono", monospace';
 
 export interface CertData {
   name: string;
@@ -32,16 +37,18 @@ export function formatDate(iso: string, lang: Lang): string {
 export async function ensureFonts(): Promise<void> {
   if (!document.fonts) return;
   await Promise.all([
-    document.fonts.load('800 200px "Inter Tight"', 'Аа Learned'),
-    document.fonts.load('400 60px "Inter Tight"', 'Аа'),
-    document.fonts.load('700 60px "JetBrains Mono"', 'SDEV-2026'),
+    document.fonts.load('800 200px "SDEV Display"', 'Аа Learned'),
+    document.fonts.load('italic 400 90px "SDEV Serif"', 'Основи on'),
+    document.fonts.load('400 60px "Geist"', 'Аа'),
+    document.fonts.load('700 60px "Geist"', 'Аа'),
+    document.fonts.load('500 40px "Geist Mono"', 'SDEV-2026 Аа'),
   ]).catch(() => {});
 }
 
-function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, startSize: number, weight: number, family = 'Inter Tight'): number {
+function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, startSize: number, weight: number, family = DISPLAY): number {
   let size = startSize;
   do {
-    ctx.font = `${weight} ${size}px "${family}", Arial, sans-serif`;
+    ctx.font = `${weight} ${size}px ${family}`;
     if (ctx.measureText(text).width <= maxWidth) break;
     size -= 6;
   } while (size > 40);
@@ -77,77 +84,89 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: CertData)
   const t = DICTS[data.lang];
   const M = 230;
 
-  // Paper + colour bands in the presentation's palette.
+  // Paper, hairline frame, dotted texture — the sdev.codes look.
   ctx.fillStyle = C.paper;
   ctx.fillRect(0, 0, CERT_W, CERT_H);
-  const band = 44;
-  ctx.fillStyle = C.blue; ctx.fillRect(0, 0, CERT_W / 3, band);
-  ctx.fillStyle = C.yellow; ctx.fillRect(CERT_W / 3, 0, CERT_W / 3, band);
-  ctx.fillStyle = C.green; ctx.fillRect((2 * CERT_W) / 3, 0, CERT_W / 3 + 1, band);
-  ctx.strokeStyle = C.ink;
-  ctx.lineWidth = 6;
-  ctx.strokeRect(120, 160, CERT_W - 240, CERT_H - 280);
+  ctx.fillStyle = 'rgba(19, 22, 27, 0.07)';
+  for (let y = 60; y < CERT_H; y += 66) for (let x = 60; x < CERT_W; x += 66) ctx.fillRect(x, y, 5, 5);
+  ctx.fillStyle = C.paper;
+  ctx.fillRect(170, 200, CERT_W - 340, CERT_H - 380);
+  ctx.strokeStyle = C.line;
+  ctx.lineWidth = 5;
+  ctx.strokeRect(170, 200, CERT_W - 340, CERT_H - 380);
 
-  // Logo: blue "S." tile + "sdev".
-  const tile = 150;
-  ctx.fillStyle = C.blue;
+  // Logo: ink "S." tile + "sdev".
+  const tile = 140;
+  ctx.fillStyle = C.ink;
   ctx.beginPath();
-  ctx.roundRect?.(M, 290, tile, tile, 30) ?? ctx.rect(M, 290, tile, tile);
+  if (ctx.roundRect) ctx.roundRect(M, 320, tile, tile, 30); else ctx.rect(M, 320, tile, tile);
   ctx.fill();
   ctx.fillStyle = C.paper;
-  ctx.font = '900 76px "Inter Tight", Arial, sans-serif';
+  ctx.font = `800 66px ${DISPLAY}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('S.', M + tile / 2, 290 + tile / 2 + 4);
+  ctx.fillText('S.', M + tile / 2, 320 + tile / 2 + 4);
   ctx.textAlign = 'left';
   ctx.fillStyle = C.ink;
-  ctx.font = '800 100px "Inter Tight", Arial, sans-serif';
-  ctx.fillText('sdev', M + tile + 40, 290 + tile / 2 + 4);
+  ctx.font = `800 96px ${DISPLAY}`;
+  ctx.fillText('sdev', M + tile + 36, 320 + tile / 2 + 4);
 
-  // Event, top right.
+  // Eyebrow, top right (mono, spaced, like the site's section labels).
   ctx.textAlign = 'right';
-  ctx.font = '700 56px "Inter Tight", Arial, sans-serif';
+  ctx.font = `500 40px ${LABEL}`;
   ctx.fillStyle = C.muted;
-  ctx.fillText(data.lang === 'bg' ? config.eventName.bg : config.eventName.en, CERT_W - M, 365);
+  const eyebrow = (data.lang === 'bg' ? config.eventName.bg : config.eventName.en).toUpperCase();
+  ctx.letterSpacing = '6px';
+  ctx.fillText(eyebrow, CERT_W - M, 390);
+  ctx.letterSpacing = '0px';
+  ctx.strokeStyle = C.line;
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(M, 520); ctx.lineTo(CERT_W - M, 520); ctx.stroke();
 
-  // Title.
+  // Title: display + serif-italic accent.
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = C.ink;
-  ctx.font = '800 230px "Inter Tight", Arial, sans-serif';
-  ctx.fillText('Learned SDEV Basics', M - 8, 790);
-  ctx.fillStyle = C.blue;
-  ctx.font = '700 92px "Inter Tight", Arial, sans-serif';
-  ctx.fillText(t.certTitleBg, M, 930);
+  ctx.letterSpacing = '-9px';
+  ctx.font = `800 220px ${DISPLAY}`;
+  ctx.fillText('Learned SDEV Basics', M - 10, 800);
+  ctx.letterSpacing = '0px';
+  ctx.fillStyle = C.green;
+  ctx.font = `italic 400 120px ${SERIF}`;
+  ctx.fillText(t.certTitleBg, M, 950);
 
-  // Name.
+  // Name with a lime underline.
   const name = data.name.trim() || (data.lang === 'bg' ? 'Твоето име' : 'Your name');
-  ctx.fillStyle = data.name.trim() ? C.ink : '#B9BCC2';
-  fitText(ctx, name, CERT_W - 2 * M, 250, 800);
-  ctx.fillText(name, M - 6, 1290);
-  ctx.fillStyle = C.yellow;
-  ctx.fillRect(M, 1345, Math.min(CERT_W - 2 * M, Math.max(600, ctx.measureText(name).width)), 22);
+  ctx.letterSpacing = '-6px';
+  fitText(ctx, name, CERT_W - 2 * M, 230, 800);
+  const nameW = ctx.measureText(name).width;
+  ctx.fillStyle = C.lime;
+  ctx.fillRect(M - 10, 1235, Math.min(CERT_W - 2 * M, Math.max(600, nameW + 30)), 70);
+  ctx.fillStyle = data.name.trim() ? C.ink : '#A9ACB2';
+  ctx.fillText(name, M - 6, 1285);
+  ctx.letterSpacing = '0px';
 
   // Attendance line.
   ctx.fillStyle = C.ink;
-  ctx.font = '400 66px "Inter Tight", Arial, sans-serif';
+  ctx.font = `400 64px ${BODY}`;
   const event = data.lang === 'bg' ? config.eventName.bg : config.eventName.en;
   const line = t.certAttended.replace('{event}', event).replace('{date}', formatDate(data.date, data.lang));
-  wrap(ctx, line, CERT_W - 2 * M - 760).forEach((l, i) => ctx.fillText(l, M, 1530 + i * 88));
+  wrap(ctx, line, CERT_W - 2 * M - 760).forEach((l, i) => ctx.fillText(l, M, 1500 + i * 88));
 
   // Signature.
   ctx.strokeStyle = C.ink;
   ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(M, 1950); ctx.lineTo(M + 900, 1950); ctx.stroke();
-  ctx.font = '800 70px "Inter Tight", Arial, sans-serif';
+  ctx.font = `700 70px ${BODY}`;
   ctx.fillText(config.author, M, 2040);
-  ctx.font = '400 56px "Inter Tight", Arial, sans-serif';
-  ctx.fillStyle = C.muted;
-  ctx.fillText(t.certAuthor, M, 2110);
+  ctx.font = `italic 400 64px ${SERIF}`;
+  ctx.fillStyle = C.green;
+  ctx.fillText(t.certAuthor, M, 2115);
 
   // Footer note: issued by SDEV, not an official document.
-  ctx.font = '400 44px "Inter Tight", Arial, sans-serif';
-  ctx.fillText(t.certIssuedBy, M, 2250);
+  ctx.font = `500 36px ${LABEL}`;
+  ctx.fillStyle = C.muted;
+  ctx.fillText(t.certIssuedBy, M, 2230);
 
   // Partner (only with written consent — configured in content/partners.json).
   const p = partners[0];
@@ -155,7 +174,7 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: CertData)
     const logo = await loadImage(p.logo);
     const x = M + 1250;
     ctx.fillStyle = C.muted;
-    ctx.font = '400 44px "Inter Tight", Arial, sans-serif';
+    ctx.font = `400 44px ${BODY}`;
     ctx.fillText(p.text ? (data.lang === 'en' && p.text.en ? p.text.en : p.text.bg) : t.certSupportedBy, x, 1925);
     if (logo) {
       const h = 140;
@@ -163,7 +182,7 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: CertData)
       ctx.drawImage(logo, x, 1960, w, h);
     } else {
       ctx.fillStyle = C.ink;
-      ctx.font = '700 60px "Inter Tight", Arial, sans-serif';
+      ctx.font = `700 60px ${BODY}`;
       ctx.fillText(p.name, x, 2040);
     }
   }
@@ -186,9 +205,9 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: CertData)
   }
   ctx.textAlign = 'right';
   ctx.fillStyle = C.ink;
-  ctx.font = '700 58px "JetBrains Mono", monospace';
+  ctx.font = `600 56px ${LABEL}`;
   ctx.fillText(data.id ?? 'SDEV-····-····', CERT_W - M, qy + qrSize + 90);
-  ctx.font = '400 38px "JetBrains Mono", monospace';
+  ctx.font = `400 36px ${LABEL}`;
   ctx.fillStyle = C.muted;
   ctx.fillText(url.replace(/^https?:\/\//, ''), CERT_W - M, qy + qrSize + 150);
   ctx.textAlign = 'left';
