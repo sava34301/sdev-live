@@ -1,6 +1,7 @@
 import type { Localized } from '../i18n';
 import type { Experience, SlideId } from '../shared/state';
 import scenesJson from '@content/scenes.json';
+import pushJson from '@content/push.json';
 
 export type Card =
   | { type: 'text'; title?: Localized; body: Localized }
@@ -22,10 +23,20 @@ export type Card =
   | { type: 'targets' }
   | { type: 'learn' }
   | { type: 'guessLang' }
-  | { type: 'challenges' };
+  | { type: 'challenges' }
+  | { type: 'challenge'; id: string }
+  | { type: 'glossary'; terms: string[] }
+  | { type: 'timeTravel' }
+  | { type: 'board' }
+  | { type: 'oceSensor' };
 
 export type Scenes = Record<SlideId, Card[]>;
 export const SCENES = scenesJson as unknown as Scenes;
+
+/** Bonus material that phones see only when Sava sends it (content/push.json). */
+export type PushSource = SlideId | 'general';
+export const PUSH = pushJson as unknown as Record<PushSource, Card[]>;
+export const pushCard = (src: PushSource, i: number): Card | undefined => PUSH[src]?.[i];
 
 /** Short label for a card (control panel's "Send material" list). */
 export function cardLabel(card: Card): Localized {
@@ -48,5 +59,10 @@ export function cardLabel(card: Card): Localized {
     case 'learn': return { bg: 'Връзки към sdev.codes', en: 'Links to sdev.codes' };
     case 'guessLang': return { bg: 'Игра: познай езика', en: 'Game: guess the language' };
     case 'challenges': return { bg: 'Предизвикателства', en: 'Challenges' };
+    case 'challenge': return { bg: `Предизвикателство: ${card.id}`, en: `Challenge: ${card.id}` };
+    case 'glossary': return { bg: `Речник: ${card.terms.join(', ')}`, en: `Glossary: ${card.terms.join(', ')}` };
+    case 'timeTravel': return { bg: 'Time-Travel плъзгач', en: 'Time-Travel slider' };
+    case 'board': return { bg: 'Виртуална платка (симулатор)', en: 'Virtual board (simulator)' };
+    case 'oceSensor': return { bg: 'Мини OCE: виртуален сензор', en: 'Mini OCE: virtual sensor' };
   }
 }

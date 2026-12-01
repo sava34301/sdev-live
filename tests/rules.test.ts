@@ -72,3 +72,34 @@ test('state: the deck choice survives sanitizing, unknown values fall back to th
   assert.equal(sanitizeState({ ...s, deck: 'evil' })?.deck, 'original');
   assert.equal(s.deck, 'original');
 });
+
+test('push.json: only bonus material, every reference resolves', async () => {
+  const push = (await import('../content/push.json')).default as Record<string, Array<Record<string, unknown>>>;
+  const scenes = (await import('../content/scenes.json')).default as Record<string, Array<Record<string, unknown>>>;
+  const glossary = (await import('../content/glossary.json')).default as { terms: { term: string }[] };
+  const { CHALLENGES } = await import('../apps/web/src/experiences/challenges/check');
+  const { ALL_EXAMPLES } = await import('../apps/web/src/experiences/playground/examples');
+  const known = new Set(['text', 'image', 'gallery', 'video', 'codeCompare', 'code', 'link', 'facts', 'expandable', 'playground', 'challenge', 'glossary', 'timeTravel', 'board', 'oceSensor']);
+  const sceneCards = new Set(Object.entries(scenes).filter(([k]) => !k.startsWith('_')).flatMap(([, v]) => v.map((c) => JSON.stringify(c))));
+  for (const [src, cards] of Object.entries(push)) {
+    if (src.startsWith('_')) continue;
+    assert.ok(src === 'general' || src in scenes, `unknown slide ${src}`);
+    for (const c of cards) {
+      assert.ok(known.has(String(c.type)), `${src}: type ${c.type}`);
+      assert.ok(!sceneCards.has(JSON.stringify(c)), `${src}: card already in the scene`);
+      if (c.type === 'challenge') assert.ok(CHALLENGES.some((x) => x.id === c.id), `${src}: challenge ${c.id}`);
+      if (c.type === 'glossary') for (const t of c.terms as string[]) assert.ok(glossary.terms.some((g) => g.term === t), `${src}: term ${t}`);
+      if (c.type === 'playground') for (const id of c.examples as string[]) assert.ok(ALL_EXAMPLES.some((e) => e.id === id), `${src}: example ${id}`);
+    }
+  }
+});
+
+test('Time-Travel programs trace completely and match the interpreter', async () => {
+  const { buildJourney } = await import('../apps/web/src/sdev/engine');
+  const { TT_PROGRAMS } = await import('../apps/web/src/experiences/journey/TimeTravel');
+  for (const p of TT_PROGRAMS) {
+    const j = buildJourney(p.code);
+    assert.ok(j.traceComplete, p.code);
+    assert.deepEqual(j.steps.filter((s) => s.out !== undefined).map((s) => s.out), j.output);
+  }
+});

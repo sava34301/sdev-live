@@ -21,7 +21,8 @@ export const EXPERIENCE_SLIDE: Record<Experience, SlideId> = {
 export interface PushedCard {
   /** Unique per push, so the same card can be sent twice. */
   id: string;
-  slide: SlideId;
+  /** Which list in content/push.json: a slide's bonus cards, or 'general'. */
+  slide: SlideId | 'general';
   card: number;
   at: number;
 }
@@ -77,8 +78,8 @@ export function sanitizeState(raw: unknown): LiveState | null {
   const p = s.pushedCard as Record<string, unknown> | null | undefined;
   if (p) {
     if (typeof p.id !== 'string' || p.id.length > 64 || typeof p.card !== 'number' || typeof p.at !== 'number'
-      || !SLIDE_IDS.includes(p.slide as SlideId)) return null;
-    pushed = { id: p.id, slide: p.slide as SlideId, card: p.card, at: p.at };
+      || !(SLIDE_IDS.includes(p.slide as SlideId) || p.slide === 'general')) return null;
+    pushed = { id: p.id, slide: p.slide as SlideId | 'general', card: p.card, at: p.at };
   }
   return {
     sessionId: s.sessionId,

@@ -606,3 +606,48 @@
 .badge-grid li.locked { opacity: .72; }
 .badge-grid b { font: 700 15px var(--display); letter-spacing: -.01em; }
 .badge-grid small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+
+/* ---- Bonus cards & virtual board --------------------------------------- */
+.ch-push { display: grid; gap: 8px; border: 2px solid var(--lime); }
+.ch-push .btn { justify-self: start; }
+.glossary-inline { margin: 0; }
+.boardsim { display: grid; gap: 12px; }
+.pcb { position: relative; border-radius: 18px; padding: 16px 18px; background: linear-gradient(160deg, #0B6E79, #07505A); color: #E6F6F7; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .08), 0 18px 40px -20px rgba(0, 0, 0, .5); display: grid; gap: 14px; }
+.pcb::before { content: ''; position: absolute; inset: 8px; border-radius: 12px; border: 1px dashed rgba(255, 255, 255, .18); pointer-events: none; }
+.pcb-top { display: flex; justify-content: space-between; align-items: center; font: 600 13px var(--label); letter-spacing: .06em; }
+.pcb-usb { width: 46px; height: 26px; border-radius: 4px; background: linear-gradient(#C9CED1, #8E9599); }
+.pcb-leds { display: flex; gap: 22px; justify-content: center; padding: 8px 0; }
+.pcb-led { display: grid; justify-items: center; gap: 6px; font: 600 11px var(--label); }
+.pcb-led i { width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--led) 25%, #1b1b1b); box-shadow: inset 0 -4px 8px rgba(0, 0, 0, .4); transition: background .08s, box-shadow .12s; }
+.pcb-led.on i { background: var(--led); box-shadow: 0 0 18px 6px color-mix(in srgb, var(--led) 70%, transparent), 0 0 46px 16px color-mix(in srgb, var(--led) 30%, transparent), inset 0 -4px 8px rgba(0, 0, 0, .15); }
+.pcb-chip { justify-self: center; padding: 10px 26px; border-radius: 4px; background: #15181A; color: #9AA3A6; font: 600 11px var(--label); letter-spacing: .1em; box-shadow: 0 0 0 4px rgba(0, 0, 0, .15); }
+.pcb-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font: 500 12px var(--label); }
+.pcb-meta code { background: rgba(0, 0, 0, .3); color: var(--lime); padding: 2px 8px; border-radius: 6px; font-size: 12px; }
+.serial { border-radius: 12px; background: var(--code-bg); border: 1px solid var(--code-line); padding: 10px 12px; color: #E7E9E4; }
+.serial .output-lines { min-height: 70px; }
+.dialect-anim { display: grid; gap: 10px; }
+.da-label { display: flex; justify-content: space-between; }
+.tr-lines { position: relative; display: grid; gap: 4px; white-space: pre; }
+.tr-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.tr-svg path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-dasharray: 60; stroke-dashoffset: 60; animation: tr-draw .7s var(--ease) forwards; opacity: .9; }
+@keyframes tr-draw { to { stroke-dashoffset: 0; } }
+.tr-pair { display: grid; gap: 14px; padding: 4px 0 8px; border-bottom: 1px dashed var(--code-line); }
+.tr-pair:last-child { border-bottom: 0; }
+.tr-row { min-height: 1.6em; }
+.tr-row.en { color: #8A938F; }
+.tr-row.en .kw-slot { opacity: .85; }
+.tt-controls { display: grid; grid-template-columns: auto auto auto 1fr; gap: 8px; align-items: center; }
+.tt-controls .btn-primary { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+.tt-val { animation: flash .8s var(--ease); border-radius: 4px; padding: 0 4px; }
+.oce { display: grid; gap: 12px; }
+.oce-chart { width: 100%; height: auto; background: var(--code-bg); border-radius: 12px; border: 1px solid var(--code-line); }
+.oce-line { fill: none; stroke: #3DDC97; stroke-width: 2.5; stroke-linejoin: round; }
+.oce-pred-line { stroke: var(--lime); stroke-width: 2.5; stroke-dasharray: 5 5; animation: tr-draw .8s var(--ease); }
+.oce-dot { fill: #3DDC97; }
+.oce-next circle { fill: var(--lime); animation: pop-in .6s cubic-bezier(.34, 1.56, .64, 1); transform-origin: center; transform-box: fill-box; }
+.oce-t { fill: #CFD6D2; font: 600 10px var(--mono); text-anchor: middle; }
+.oce-t.strong { fill: var(--lime); font-size: 12px; }
+.oce-result { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--muted-bg); }
+.oce-result.found { background: color-mix(in srgb, var(--lime) 55%, var(--card)); color: var(--ink); }
+.oce-result b { font: 700 17px var(--display); letter-spacing: -.01em; }
+.oce-result strong { font: 800 22px var(--display); }

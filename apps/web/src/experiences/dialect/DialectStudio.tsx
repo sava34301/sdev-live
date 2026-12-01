@@ -5,6 +5,7 @@ import { runSdev, prewarm } from '../../sdev/client';
 import type { RunResult } from '../../sdev/types';
 import { OutputPanel } from '../sandbox/OutputPanel';
 import { award, noteRun } from '../../progress/progress';
+import { TranslationLines } from './TranslationLines';
 import { BULGARIAN, ENGLISH, PROGRAM, SLOTS, SLOT_HELP, fileFor, pieces, translate, validate, type Slot, type Words } from './dialect';
 
 const STORE = 'sdev-live:dialect';
@@ -117,9 +118,8 @@ export default function DialectStudio() {
       <section>
         <h3><span className="stepno">3</span> {t('dialectStep3')}</h3>
         <label className="toggle"><input type="checkbox" checked={showTr} onChange={(e) => setShowTr(e.target.checked)} /> {t('showTranslation')}</label>
-        <div className={`dl-code ${showTr ? 'two' : ''}`}>
-          <Code code={program} words={words} flash={flash} />
-          {showTr && <Code code={english} words={ENGLISH} flash={flash} />}
+        <div className="dl-code">
+          {showTr ? <TranslationLines code={program} words={words} /> : <Code code={program} words={words} flash={flash} />}
         </div>
       </section>
 

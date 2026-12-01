@@ -5,7 +5,7 @@ import { pick, useLang, useT, type TKey } from '../i18n';
 import { useLiveState } from '../sync/useLiveState';
 import { SLIDE_IDS, type Experience, type LiveState, type PushedCard } from '../shared/state';
 import { SLIDE_TITLES } from '../slides/titles';
-import { SCENES } from '../scenes/types';
+import { PUSH, SCENES, pushCard, type PushSource } from '../scenes/types';
 import { CardView, type CardEnv } from '../cards/Cards';
 import { LangSwitch } from './LangSwitch';
 import { Logo } from './Logo';
@@ -44,6 +44,7 @@ export default function Phone({ preview = false }: { preview?: boolean }) {
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [followFrom, setFollowFrom] = useState<number | null>(null);
   const [sheet, setSheet] = useState<PushedCard | null>(null);
+  const [challengeId, setChallengeId] = useState<string | undefined>();
   const [pushed, setPushed] = useStored<PushedCard[]>(`sdev-live:${state.sessionId}:pushed`, []);
   const [maxSeen, setMaxSeen] = useStored<number>(`sdev-live:${state.sessionId}:maxSeen`, 0);
   const [certSeen, setCertSeen] = useStored<boolean>(`sdev-live:${state.sessionId}:certSeen`, false);
@@ -99,7 +100,7 @@ export default function Phone({ preview = false }: { preview?: boolean }) {
   useEffect(() => { document.title = 'SDEV Live'; document.documentElement.lang = lang; }, [lang]);
   useEffect(() => { if (state.status === 'waiting' && !preview && state.updatedAt > 0) award('early-bird'); }, [state.status, state.updatedAt, preview]);
 
-  const env: CardEnv = { canRun: available.sandbox, available, openExperience: (e) => setOverlay(e), open: (o) => setOverlay(o) };
+  const env: CardEnv = { canRun: available.sandbox, available, openExperience: (e) => setOverlay(e), open: (o, arg) => { setChallengeId(arg); setSheet(null); setOverlay(o); } };
   const isExperience = overlay === 'sandbox' || overlay === 'dialectStudio' || overlay === 'compilerJourney';
 
   return (
@@ -126,7 +127,7 @@ export default function Phone({ preview = false }: { preview?: boolean }) {
           {(Object.keys(available) as Experience[]).filter((e) => available[e]).map((e) => (
             <button key={e} className="btn btn-exp" onClick={() => setOverlay(e)}>{t(EXP_LABEL[e])}</button>
           ))}
-          {available.sandbox && <button className="btn btn-exp" onClick={() => setOverlay('challenges')}>{lang === 'bg' ? 'Предизвикателства' : 'Challenges'}</button>}
+          {available.sandbox && <button className="btn btn-exp" onClick={() => { setChallengeId(undefined); setOverlay('challenges'); }}>{lang === 'bg' ? 'Предизвикателства' : 'Challenges'}</button>}
           {state.unlocked.certificate && <button className="btn btn-exp btn-cert" onClick={() => setOverlay('certificate')}>{t('getCertificate')}</button>}
           {state.status === 'live' && <button className="btn btn-ghost" onClick={() => setOverlay('timeline')}>{t('missedSomething')}</button>}
         </nav>
@@ -155,7 +156,7 @@ export default function Phone({ preview = false }: { preview?: boolean }) {
               {overlay === 'compilerJourney' && <Modules />}
               {overlay === 'dialectStudio' && <DialectStudio />}
               {overlay === 'certificate' && <Certificate unlocked={state.unlocked.certificate} />}
-              {overlay === 'challenges' && <Challenges />}
+              {overlay === 'challenges' && <Challenges initial={challengeId} />}
               {overlay === 'progress' && <ProgressPanel onChallenges={available.sandbox ? () => setOverlay('challenges') : undefined} />}
               {overlay === 'glossary' && <Glossary />}
               {overlay === 'timeline' && <Timeline upTo={Math.max(maxSeen, state.slideIndex)} pushed={pushed} env={env} />}
@@ -171,7 +172,7 @@ export default function Phone({ preview = false }: { preview?: boolean }) {
             <strong>{t('pushed')}</strong>
             <button className="btn btn-ghost btn-small" onClick={() => setSheet(null)} aria-label={t('close')}>✕</button>
           </div>
-          {SCENES[sheet.slide]?.[sheet.card] && <ErrorBoundary><CardView card={SCENES[sheet.slide][sheet.card]} env={env} /></ErrorBoundary>}
+          {pushCard(sheet.slide, sheet.card) && <ErrorBoundary><CardView card={pushCard(sheet.slide, sheet.card)!} env={env} /></ErrorBoundary>}
         </div>
       )}
     </div>
@@ -239,7 +240,7 @@ function Timeline({ upTo, pushed, env }: { upTo: number; pushed: PushedCard[]; e
       {pushed.length > 0 && (
         <section>
           <h3 className="tl-head">{t('pushed')}</h3>
-          {[...pushed].reverse().map((p) => SCENES[p.slide]?.[p.card] && <CardView key={p.id} card={SCENES[p.slide][p.card]} env={env} />)}
+          {[...pushed].reverse().map((p) => { const c = pushCard(p.slide, p.card); return c && <ErrorBoundary key={p.id}><CardView card={c} env={env} /></ErrorBoundary>; })}
         </section>
       )}
       {slides.map(({ id, i }) => (
@@ -273,6 +274,13 @@ function Ended({ env, onCertificate }: { env: CardEnv; onCertificate: () => void
           <summary><span className="num">{String(i + 1).padStart(2, '0')}</span> {pick(SLIDE_TITLES[id], lang)}</summary>
           {SCENES[id].map((card, k) => <ErrorBoundary key={k}><CardView card={card} env={env} /></ErrorBoundary>)}
           {hasQuiz(id) && <QuizCard slide={id} />}
+        </details>
+      ))}
+      <div className="section-head"><span className="label">§ {lang === 'bg' ? 'Бонус материали от Сава' : 'Bonus material from Sava'}</span></div>
+      {(Object.keys(PUSH).filter((k) => !k.startsWith('_')) as PushSource[]).map((src) => (
+        <details key={`push-${src}`} className="tl-slide">
+          <summary><span className="num">{src === 'general' ? '★' : String(SLIDE_IDS.indexOf(src as never) + 1).padStart(2, '0')}</span> {src === 'general' ? (lang === 'bg' ? 'Общо' : 'General') : pick(SLIDE_TITLES[src as keyof typeof SLIDE_TITLES], lang)} <span className="badge">{lang === 'bg' ? 'бонус' : 'bonus'}</span></summary>
+          {PUSH[src].map((card, k) => <ErrorBoundary key={k}><CardView card={card} env={env} /></ErrorBoundary>)}
         </details>
       ))}
       <footer className="footer">

@@ -8,6 +8,19 @@ import { NODE_EXPLAIN, OP_EXPLAIN, TOKEN_EXPLAIN, pickBoth } from './explain';
 import { Tree, preorder } from './Tree';
 import { JOURNEY_EXAMPLES } from './examples';
 import { award } from '../../progress/progress';
+import { ENGLISH, BULGARIAN, SLOTS, translate as dialectTranslate, type Words } from '../dialect/dialect';
+
+/** The person's own dialect from the dialect studio (if they changed any word). */
+function savedDialect(): { name: string; words: Words } | null {
+  try {
+    const v = JSON.parse(localStorage.getItem('sdev-live:dialect') ?? 'null');
+    if (!v?.words || !SLOTS.every((k) => typeof v.words[k] === 'string')) return null;
+    const same = (w: Words) => SLOTS.every((k) => v.words[k] === w[k]);
+    return same(ENGLISH) || same(BULGARIAN) ? null : v;
+  } catch {
+    return null;
+  }
+}
 export { JOURNEY_EXAMPLES };
 
 const SelfHost = lazy(() => import('./SelfHost'));
@@ -54,11 +67,13 @@ export default function CompilerJourney({ initialBg }: { initialBg?: boolean }) 
   const [speed, setSpeed] = useState(1);
   const [explain, setExplain] = useState<string | null>(null);
   const [selfHost, setSelfHost] = useState(false);
+  const [mine] = useState(savedDialect);
+  const [custom, setCustom] = useState<Record<string, string> | undefined>();
 
   useEffect(() => {
     let alive = true;
     setData(null);
-    journeyFor(source).then((d) => {
+    journeyFor(source, custom).then((d) => {
       if (!alive || !d) return;
       setData(d);
       setStageIdx(0);
@@ -67,7 +82,7 @@ export default function CompilerJourney({ initialBg }: { initialBg?: boolean }) 
       setExplain(null);
     });
     return () => { alive = false; };
-  }, [source]);
+  }, [source, custom]);
 
   const stages = data ? stagesOf(data) : [];
   const stage = stages[stageIdx];
@@ -117,7 +132,16 @@ export default function CompilerJourney({ initialBg }: { initialBg?: boolean }) 
 
   const pickExample = (i: number, bg = bgCode) => {
     setExample(i);
+    setCustom(undefined);
     setSource(JOURNEY_EXAMPLES[i][bg ? 'bg' : 'en']);
+  };
+  const pickMine = () => {
+    if (!mine) return;
+    const map: Record<string, string> = {};
+    for (const k of SLOTS) map[mine.words[k]] = k;
+    setExample(-1);
+    setCustom(map);
+    setSource(dialectTranslate(JOURNEY_EXAMPLES[2].en, ENGLISH, mine.words));
   };
 
   return (
@@ -129,11 +153,12 @@ export default function CompilerJourney({ initialBg }: { initialBg?: boolean }) 
               {i + 1}. {ex.label[lang]}
             </button>
           ))}
+          {mine && <button className={`chip ${custom ? 'on' : ''}`} onClick={pickMine}>★ {mine.name}</button>}
           <button className={`chip chip-lang ${bgCode ? 'on' : ''}`} aria-pressed={bgCode} onClick={() => { const v = !bgCode; setBgCode(v); pickExample(example, v); }}>
             БГ
           </button>
         </div>
-        <form className="own-line" onSubmit={(e) => { e.preventDefault(); if (own.trim()) setSource(own); }}>
+        <form className="own-line" onSubmit={(e) => { e.preventDefault(); if (own.trim()) { setCustom(undefined); setSource(own); } }}>
           <input value={own} onChange={(e) => setOwn(e.target.value)} placeholder={t('ownLinePlaceholder')} aria-label={t('ownLine')} maxLength={160} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           <button className="btn" type="submit">{t('tryIt')}</button>
         </form>
