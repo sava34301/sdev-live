@@ -12,6 +12,9 @@ import { Logo } from './Logo';
 import { ErrorBoundary } from './ErrorBoundary';
 import { AccentTitle, HeroTitle, Marquee, Stats } from './Hero';
 import { LEARN_LINKS } from '../cards/SiteCards';
+import { QuizCard, hasQuiz } from '../cards/Quiz';
+import { BadgeToast } from '../progress/BadgeToast';
+import { award, useProgress } from '../progress/progress';
 import config from '@content/config.json';
 import './phone.css';
 
@@ -19,8 +22,11 @@ const Sandbox = lazy(() => import('../experiences/sandbox/Sandbox'));
 const Modules = lazy(() => import('../experiences/journey/Modules'));
 const DialectStudio = lazy(() => import('../experiences/dialect/DialectStudio'));
 const Certificate = lazy(() => import('../certificate/Certificate'));
+const Challenges = lazy(() => import('../experiences/challenges/Challenges'));
+const ProgressPanel = lazy(() => import('../progress/ProgressPanel'));
+const Glossary = lazy(() => import('./Glossary'));
 
-type Overlay = Experience | 'certificate' | 'timeline' | null;
+type Overlay = Experience | 'certificate' | 'timeline' | 'challenges' | 'progress' | 'glossary' | null;
 const EXP_LABEL: Record<Experience, TKey> = { sandbox: 'tryCode', dialectStudio: 'makeDialect', compilerJourney: 'compilerJourney' };
 const EXP_TITLE: Record<Experience, TKey> = { sandbox: 'sandboxTitle', dialectStudio: 'makeDialect', compilerJourney: 'compilerJourney' };
 
@@ -91,13 +97,14 @@ export default function Phone({ preview = false }: { preview?: boolean }) {
   }, [state.unlocked.certificate]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { document.title = 'SDEV Live'; document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { if (state.status === 'waiting' && !preview && state.updatedAt > 0) award('early-bird'); }, [state.status, state.updatedAt, preview]);
 
-  const env: CardEnv = { canRun: available.sandbox, available, openExperience: (e) => setOverlay(e) };
+  const env: CardEnv = { canRun: available.sandbox, available, openExperience: (e) => setOverlay(e), open: (o) => setOverlay(o) };
   const isExperience = overlay === 'sandbox' || overlay === 'dialectStudio' || overlay === 'compilerJourney';
 
   return (
     <div className={`phone ${overlay ? 'has-overlay' : ''}`}>
-      <TopBar state={state} conn={conn} />
+      <TopBar state={state} conn={conn} onOpen={(o) => setOverlay(o)} />
 
       {state.status === 'waiting' && <Waiting />}
 
@@ -108,6 +115,7 @@ export default function Phone({ preview = false }: { preview?: boolean }) {
             <AccentTitle text={pick(SLIDE_TITLES[state.slide], lang)} />
           </header>
           {SCENES[state.slide].map((card, i) => <ErrorBoundary key={`${state.slide}-${i}`}><CardView card={card} env={env} /></ErrorBoundary>)}
+          {hasQuiz(state.slide) && <QuizCard slide={state.slide} />}
         </main>
       )}
 
@@ -118,18 +126,20 @@ export default function Phone({ preview = false }: { preview?: boolean }) {
           {(Object.keys(available) as Experience[]).filter((e) => available[e]).map((e) => (
             <button key={e} className="btn btn-exp" onClick={() => setOverlay(e)}>{t(EXP_LABEL[e])}</button>
           ))}
+          {available.sandbox && <button className="btn btn-exp" onClick={() => setOverlay('challenges')}>{lang === 'bg' ? 'Предизвикателства' : 'Challenges'}</button>}
           {state.unlocked.certificate && <button className="btn btn-exp btn-cert" onClick={() => setOverlay('certificate')}>{t('getCertificate')}</button>}
           {state.status === 'live' && <button className="btn btn-ghost" onClick={() => setOverlay('timeline')}>{t('missedSomething')}</button>}
         </nav>
       )}
 
       <Privacy />
+      {!preview && <BadgeToast />}
 
       {overlay && (
         <div className="overlay" role="dialog" aria-modal="true" aria-label={overlay}>
           <header className="overlay-head">
             <button className="btn btn-ghost btn-small" onClick={() => { setOverlay(null); setFollowFrom(null); }}>← {t('back')}</button>
-            <h2>{isExperience ? t(EXP_TITLE[overlay as Experience]) : overlay === 'timeline' ? t('timeline') : t('getCertificate')}</h2>
+            <h2>{isExperience ? t(EXP_TITLE[overlay as Experience]) : overlay === 'timeline' ? t('timeline') : overlay === 'challenges' ? (lang === 'bg' ? 'Предизвикателства' : 'Challenges') : overlay === 'progress' ? (lang === 'bg' ? 'Моят напредък' : 'My progress') : overlay === 'glossary' ? (lang === 'bg' ? 'Речник' : 'Glossary') : t('getCertificate')}</h2>
           </header>
           {followFrom !== null && isExperience && (
             <div className="follow-toast" role="status">
@@ -145,6 +155,9 @@ export default function Phone({ preview = false }: { preview?: boolean }) {
               {overlay === 'compilerJourney' && <Modules />}
               {overlay === 'dialectStudio' && <DialectStudio />}
               {overlay === 'certificate' && <Certificate unlocked={state.unlocked.certificate} />}
+              {overlay === 'challenges' && <Challenges />}
+              {overlay === 'progress' && <ProgressPanel onChallenges={available.sandbox ? () => setOverlay('challenges') : undefined} />}
+              {overlay === 'glossary' && <Glossary />}
               {overlay === 'timeline' && <Timeline upTo={Math.max(maxSeen, state.slideIndex)} pushed={pushed} env={env} />}
             </Suspense>
             </ErrorBoundary>
@@ -166,9 +179,10 @@ export default function Phone({ preview = false }: { preview?: boolean }) {
 
 }
 
-function TopBar({ state, conn }: { state: LiveState; conn: string }) {
+function TopBar({ state, conn, onOpen }: { state: LiveState; conn: string; onOpen: (o: 'progress' | 'glossary') => void }) {
   const t = useT();
   const { lang } = useLang();
+  const { badges } = useProgress();
   const live = state.status === 'live';
   return (
     <header className="topbar">
@@ -182,6 +196,10 @@ function TopBar({ state, conn }: { state: LiveState; conn: string }) {
         ) : <span className="title">SDEV Live</span>}
       </div>
       <span className={`conn conn-${conn}`} title={conn === 'open' ? t('connected') : t('connecting')} aria-label={conn === 'open' ? t('connected') : t('connecting')} />
+      <button className="icon-btn" onClick={() => onOpen('glossary')} aria-label={lang === 'bg' ? 'Речник' : 'Glossary'} title={lang === 'bg' ? 'Речник' : 'Glossary'}>Аа</button>
+      <button className="badge-chip" onClick={() => onOpen('progress')} aria-label={lang === 'bg' ? 'Моят напредък' : 'My progress'}>
+        <span className="star" aria-hidden="true">★</span><span key={badges.length} className="count">{badges.length}</span>
+      </button>
       <LangSwitch />
       {conn !== 'open' && <div className="conn-banner" role="status">{conn === 'connecting' ? t('connecting') : t('reconnecting')}</div>}
       {state.panic && live && <div className="panic-banner" role="status">{t('panicNote')}</div>}
@@ -228,6 +246,7 @@ function Timeline({ upTo, pushed, env }: { upTo: number; pushed: PushedCard[]; e
         <details key={id} className="tl-slide" open={i === upTo}>
           <summary><span className="num">{String(i + 1).padStart(2, '0')}</span> {pick(SLIDE_TITLES[id], lang)}</summary>
           {SCENES[id].map((card, k) => <CardView key={k} card={card} env={env} />)}
+          {hasQuiz(id) && <QuizCard slide={id} />}
         </details>
       ))}
     </div>
@@ -253,6 +272,7 @@ function Ended({ env, onCertificate }: { env: CardEnv; onCertificate: () => void
         <details key={id} className="tl-slide">
           <summary><span className="num">{String(i + 1).padStart(2, '0')}</span> {pick(SLIDE_TITLES[id], lang)}</summary>
           {SCENES[id].map((card, k) => <ErrorBoundary key={k}><CardView card={card} env={env} /></ErrorBoundary>)}
+          {hasQuiz(id) && <QuizCard slide={id} />}
         </details>
       ))}
       <footer className="footer">

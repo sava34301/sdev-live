@@ -42,3 +42,33 @@ test('dialect: a custom dialect round-trips and runs', () => {
   assert.equal(translate(mine, words, ENGLISH), PROGRAM);
   assert.deepEqual(runProgram(translate(mine, words, ENGLISH)).output, ['Hello, Ada!', 'Hello, Linus!']);
 });
+
+test('challenges: every solution passes and every starter fails, with the real SDEV', async () => {
+  const { CHALLENGES, codeToRun, verdict } = await import('../apps/web/src/experiences/challenges/check');
+  const { play } = await import('../apps/web/src/sdev/playground');
+  assert.ok(CHALLENGES.length >= 7);
+  for (const c of CHALLENGES) {
+    const good = verdict(c, c.solution, await play(codeToRun(c, c.solution)));
+    assert.ok(good.ok, `${c.id} solution: ${JSON.stringify(good)}`);
+    const bad = verdict(c, c.starter, await play(codeToRun(c, c.starter)));
+    assert.ok(!bad.ok, `${c.id} starter should not pass`);
+  }
+});
+
+test('quiz: every question has a valid answer and bilingual text', async () => {
+  const quiz = (await import('../content/quiz.json')).default as Record<string, { q: { bg: string; en: string }; options: unknown[]; answer: number }>;
+  const scenes = (await import('../content/scenes.json')).default as Record<string, unknown>;
+  for (const [k, q] of Object.entries(quiz)) {
+    if (k.startsWith('_')) continue;
+    assert.ok(k in scenes, `quiz for unknown slide ${k}`);
+    assert.ok(q.answer >= 0 && q.answer < q.options.length, k);
+    assert.ok(q.q.bg && q.q.en, k);
+  }
+});
+
+test('state: the deck choice survives sanitizing, unknown values fall back to the original', () => {
+  const s = initialState('t');
+  assert.equal(sanitizeState({ ...s, deck: 'live' })?.deck, 'live');
+  assert.equal(sanitizeState({ ...s, deck: 'evil' })?.deck, 'original');
+  assert.equal(s.deck, 'original');
+});

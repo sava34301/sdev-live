@@ -1,0 +1,33 @@
+{
+  "_comment": "Coding challenges, checked by running the code with the real SDEV. check.output: exact output lines; check.append: code added after the person's code before running (to test a function); check.canvas: a draw command type that must appear; check.mustUse: words that must appear in the code. `solution` is verified by the tests.",
+  "challenges": [
+    { "id": "hello", "title": { "bg": "Кажи здравей", "en": "Say hello" },
+      "goal": { "bg": "Накарай програмата да изведе точно: Здравей, свят!", "en": "Make the program print exactly: Здравей, свят!" },
+      "starter": "кажи(\"...\")", "hint": { "bg": "Смени трите точки с текста. Кавичките остават.", "en": "Replace the dots with the text. Keep the quotes." },
+      "check": { "output": ["Здравей, свят!"] }, "solution": "кажи(\"Здравей, свят!\")" },
+    { "id": "bug", "title": { "bg": "Поправи бъга", "en": "Fix the bug" },
+      "goal": { "bg": "Програмата трябва да изведе 10, но е счупена. Поправи я.", "en": "The program should print 10, but it is broken. Fix it." },
+      "starter": "forge x be 5\nspeak(x * )", "hint": { "bg": "След * липсва число. 5 по колко е 10?", "en": "A number is missing after *. 5 times what is 10?" },
+      "check": { "output": ["10"] }, "solution": "forge x be 5\nspeak(x * 2)" },
+    { "id": "count", "title": { "bg": "Брой до 5", "en": "Count to 5" },
+      "goal": { "bg": "Изведи числата от 1 до 5, всяко на нов ред, с цикъл.", "en": "Print the numbers 1 to 5, each on its own line, with a loop." },
+      "starter": "изкова n бъде 1\nцикъл n <= 3 ::\n  кажи(n)\n  n бъде n + 1\n;;", "hint": { "bg": "Цикълът спира на 3. Промени условието.", "en": "The loop stops at 3. Change the condition." },
+      "check": { "output": ["1", "2", "3", "4", "5"], "mustUse": ["цикъл|cycle|iterate|обходи"] }, "solution": "изкова n бъде 1\nцикъл n <= 5 ::\n  кажи(n)\n  n бъде n + 1\n;;" },
+    { "id": "double", "title": { "bg": "Твоя функция", "en": "Your function" },
+      "goal": { "bg": "Напиши функция double(n), която връща n, умножено по 2. Ще я пуснем с double(21) и чакаме 42.", "en": "Write a function double(n) that returns n times 2. We'll call double(21) and expect 42." },
+      "starter": "conjure double(n) ::\n  yield n\n;;", "hint": { "bg": "yield връща резултата. Умножи n по 2.", "en": "yield returns the result. Multiply n by 2." },
+      "check": { "append": "\nspeak(double(21))", "output": ["42"] }, "solution": "conjure double(n) ::\n  yield n * 2\n;;" },
+    { "id": "list", "title": { "bg": "Само четните", "en": "Only the even ones" },
+      "goal": { "bg": "От списъка 1…10 изведи само четните числа: [2, 4, 6, 8, 10].", "en": "From the list 1…10 print only the even numbers: [2, 4, 6, 8, 10]." },
+      "starter": "forge nums be [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nforge evens be sift(nums, x -> x % 2 equals 1)\nspeak(evens)", "hint": { "bg": "Четно число дава остатък 0 при деление на 2.", "en": "An even number leaves remainder 0 when divided by 2." },
+      "check": { "output": ["[2, 4, 6, 8, 10]"] }, "solution": "forge nums be [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nforge evens be sift(nums, x -> x % 2 equals 0)\nspeak(evens)" },
+    { "id": "draw", "title": { "bg": "Нарисувай кръг", "en": "Draw a circle" },
+      "goal": { "bg": "Нарисувай поне един кръг на платното с circle(x, y, радиус).", "en": "Draw at least one circle on the canvas with circle(x, y, radius)." },
+      "starter": "canvas(300, 200)\nclear(\"#0e1110\")\nfill(\"#c8ff2e\")\n", "hint": { "bg": "Добави ред: circle(150, 100, 40)", "en": "Add a line: circle(150, 100, 40)" },
+      "check": { "canvas": "circle" }, "solution": "canvas(300, 200)\nclear(\"#0e1110\")\nfill(\"#c8ff2e\")\ncircle(150, 100, 40)" },
+    { "id": "bulgarian", "title": { "bg": "Само на български", "en": "Bulgarian only" },
+      "goal": { "bg": "Създай променлива име със стойност \"SDEV\" и изведи „Обичам SDEV“ — само с български ключови думи (изкова, бъде, кажи).", "en": "Create a variable име with the value \"SDEV\" and print „Обичам SDEV“ — using only Bulgarian keywords (изкова, бъде, кажи)." },
+      "starter": "изкова име бъде \"SDEV\"\n", "hint": { "bg": "кажи(\"Обичам \" + име)", "en": "кажи(\"Обичам \" + име)" },
+      "check": { "output": ["Обичам SDEV"], "mustUse": ["кажи", "изкова"], "mustNotUse": ["speak", "forge"] }, "solution": "изкова име бъде \"SDEV\"\nкажи(\"Обичам \" + име)" }
+  ]
+}

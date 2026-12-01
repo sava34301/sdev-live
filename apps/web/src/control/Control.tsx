@@ -1,6 +1,6 @@
 // /control — the presenter's panel on the laptop screen. The only place that
 // changes anything. Keys: ← → Space PageUp PageDown (clicker), B blackout.
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import config from '@content/config.json';
 import { useControl } from '../sync/useControl';
 import { loadDeck, type Slide } from '../slides/deck';
@@ -9,7 +9,10 @@ import { slideOverlay } from '../slides/overlays';
 import { EXPERIENCE_SLIDE, SLIDE_IDS, initialState, type Experience, type LiveState } from '../shared/state';
 import { SCENES, cardLabel } from '../scenes/types';
 import { pick } from '../i18n';
+import { Stage } from '../slides/Stage';
 import '../slides/deck.css';
+
+const LiveSlide = lazy(() => import('../live-deck/LiveDeck').then((m) => ({ default: m.LiveSlide })));
 import './control.css';
 
 const EXP_NAMES: Record<Experience, string> = { sandbox: 'пясъчника', dialectStudio: 'диалектите', compilerJourney: 'компилатора' };
@@ -74,7 +77,7 @@ export default function Control() {
       <div className="ctl-main">
         <section className="ctl-current">
           <div className="ctl-label">Сега · {state.slideIndex + 1} / {SLIDE_IDS.length} · {slide?.title}</div>
-          <div className="ctl-thumb big">{slide && <SlideView slide={slide} overlay={slideOverlay(slide.id)} />}{state.blackout && <div className="ctl-black">ЗАТЪМНЕНО (B)</div>}</div>
+          <div className="ctl-thumb big">{slide && <Thumb live={state.deck === 'live'} slide={slide} overlay />}{state.blackout && <div className="ctl-black">ЗАТЪМНЕНО (B)</div>}</div>
           <div className="ctl-nav">
             <button className="cbtn" onClick={() => nav(-1)} disabled={state.slideIndex === 0}>← Предишен</button>
             {state.status === 'waiting' && <button className="cbtn primary" onClick={() => update((s) => ({ ...s, status: 'live', startedAt: Date.now() }))}>▶ Започни</button>}
@@ -84,7 +87,7 @@ export default function Control() {
             {deck?.map((d) => (
               <button key={d.id} role="listitem" className={`ctl-mini ${d.index === state.slideIndex ? 'on' : ''}`} title={`${d.index + 1}. ${d.title}`}
                 onClick={() => update((s) => goTo(s, d.index))}>
-                <SlideView slide={d} />
+                <Thumb live={state.deck === 'live'} slide={d} />
                 <span className="ctl-mini-n">{d.index + 1}</span>
                 {Object.values(EXPERIENCE_SLIDE).includes(d.id) && <span className="ctl-mini-dot" aria-label="голямо преживяване" />}
               </button>
@@ -94,7 +97,7 @@ export default function Control() {
 
         <section className="ctl-side">
           <div className="ctl-label">След това</div>
-          <div className="ctl-thumb small">{next ? <SlideView slide={next} /> : <div className="ctl-end">Край</div>}</div>
+          <div className="ctl-thumb small">{next ? <Thumb live={state.deck === 'live'} slide={next} /> : <div className="ctl-end">Край</div>}</div>
           <div className="ctl-label">Бележки</div>
           <div className="ctl-notes">{slide?.notes}</div>
         </section>
@@ -137,6 +140,14 @@ export default function Control() {
         </div>
 
         <div className="ctl-group">
+          <div className="ctl-label">Презентация на проектора</div>
+          <div className="deck-switch" role="radiogroup">
+            <button role="radio" aria-checked={state.deck === 'original'} className={state.deck === 'original' ? 'on' : ''} onClick={() => update((s) => ({ ...s, deck: 'original' }))}>Оригинал <small>Claude Slides</small></button>
+            <button role="radio" aria-checked={state.deck === 'live'} className={state.deck === 'live' ? 'on' : ''} onClick={() => update((s) => ({ ...s, deck: 'live' }))}>Live <small>sdev.codes стил, код на живо</small></button>
+          </div>
+        </div>
+
+        <div className="ctl-group">
           <div className="ctl-label">Безопасност</div>
           <button className={`cbtn ${state.panic ? 'danger on' : 'danger'}`} onClick={() => update((s) => ({ ...s, panic: !s.panic }))}>
             {state.panic ? 'Паника е включена — изключи' : '⚠ Паника'}
@@ -151,6 +162,11 @@ export default function Control() {
       <footer className="ctl-foot">Клавиши: ← → / интервал / PageUp PageDown (кликер) · B — затъмняване · на /present: F — цял екран</footer>
     </div>
   );
+}
+
+function Thumb({ slide, live, overlay }: { slide: Slide; live: boolean; overlay?: boolean }): ReactNode {
+  if (live) return <Suspense fallback={null}><Stage><LiveSlide index={slide.index} /></Stage></Suspense>;
+  return <SlideView slide={slide} overlay={overlay ? slideOverlay(slide.id) : undefined} />;
 }
 
 function Timer({ state }: { state: LiveState }) {

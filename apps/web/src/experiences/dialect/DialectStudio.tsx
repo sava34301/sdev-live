@@ -4,6 +4,7 @@ import { useLang, useT } from '../../i18n';
 import { runSdev, prewarm } from '../../sdev/client';
 import type { RunResult } from '../../sdev/types';
 import { OutputPanel } from '../sandbox/OutputPanel';
+import { award, noteRun } from '../../progress/progress';
 import { BULGARIAN, ENGLISH, PROGRAM, SLOTS, SLOT_HELP, fileFor, pieces, translate, validate, type Slot, type Words } from './dialect';
 
 const STORE = 'sdev-live:dialect';
@@ -72,8 +73,10 @@ export default function DialectStudio() {
 
   const run = async () => {
     setBusy(true);
-    setResult(await runSdev(english));
+    const r = await runSdev(english);
+    setResult(r);
     setBusy(false);
+    if (r.ok) { noteRun({ ok: true }); award('lang-maker'); }
   };
 
   const download = () => {

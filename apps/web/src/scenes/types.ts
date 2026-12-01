@@ -20,7 +20,9 @@ export type Card =
   | { type: 'editions' }
   | { type: 'rosetta' }
   | { type: 'targets' }
-  | { type: 'learn' };
+  | { type: 'learn' }
+  | { type: 'guessLang' }
+  | { type: 'challenges' };
 
 export type Scenes = Record<SlideId, Card[]>;
 export const SCENES = scenesJson as unknown as Scenes;
@@ -44,5 +46,7 @@ export function cardLabel(card: Card): Localized {
     case 'rosetta': return { bg: 'v1 → Prism v2', en: 'v1 → Prism v2' };
     case 'targets': return { bg: 'Шест цели', en: 'Six targets' };
     case 'learn': return { bg: 'Връзки към sdev.codes', en: 'Links to sdev.codes' };
+    case 'guessLang': return { bg: 'Игра: познай езика', en: 'Game: guess the language' };
+    case 'challenges': return { bg: 'Предизвикателства', en: 'Challenges' };
   }
 }

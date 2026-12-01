@@ -8,8 +8,9 @@ import { playSdev } from '../../sdev/client';
 import type { PlayResult } from '../../sdev/types';
 import { WORLD_LAND_PATH } from './worldLand';
 import { highlightLine } from '../../sdev/highlight';
+import { noteRun, ranLanguage } from '../../progress/progress';
 
-const COORDS: Record<string, [number, number]> = {
+export const COORDS: Record<string, [number, number]> = {
   English: [-0.13, 51.5], Spanish: [-3.7, 40.4], French: [2.35, 48.85], German: [13.4, 52.5], Portuguese: [-9.14, 38.7],
   Italian: [12.5, 41.9], Dutch: [4.9, 52.37], Russian: [37.6, 55.75], Chinese: [116.4, 39.9], Japanese: [139.7, 35.7],
   Korean: [127, 37.5], Arabic: [31.2, 30.0], Hindi: [77.2, 28.6], Turkish: [32.85, 39.9], Polish: [21, 52.2],
@@ -19,12 +20,12 @@ const COORDS: Record<string, [number, number]> = {
 };
 const TABLES = KEYWORD_TABLES as Record<string, Record<string, string>>;
 export const LANGS = ['English', ...Object.keys(TABLES)].filter((l) => COORDS[l]);
-const SHOWN = ['forge', 'be', 'speak', 'conjure', 'yield', 'ponder', 'otherwise', 'cycle', 'iterate', 'through', 'essence', 'attempt'];
+export const SHOWN = ['forge', 'be', 'speak', 'conjure', 'yield', 'ponder', 'otherwise', 'cycle', 'iterate', 'through', 'essence', 'attempt'];
 export const SAMPLE = `conjure scale(x) ::\n  yield x * 2\n;;\n\nforge n be 1\ncycle n <= 3 ::\n  speak("Step " + n + " → " + scale(n))\n  n be n + 1\n;;`;
 const VIEWS = { world: [0, 20, 1000, 395], europe: [425, 45, 317, 125] } as const;
 type View = keyof typeof VIEWS;
-const project = ([lon, lat]: [number, number]) => [((lon + 180) / 360) * 1000, ((90 - lat) / 180) * 500];
-const BG_NAMES: Record<string, string> = {
+export const project = ([lon, lat]: [number, number]) => [((lon + 180) / 360) * 1000, ((90 - lat) / 180) * 500];
+export const BG_NAMES: Record<string, string> = {
   English: 'Английски', Spanish: 'Испански', French: 'Френски', German: 'Немски', Portuguese: 'Португалски', Italian: 'Италиански',
   Dutch: 'Нидерландски', Russian: 'Руски', Chinese: 'Китайски', Japanese: 'Японски', Korean: 'Корейски', Arabic: 'Арабски',
   Hindi: 'Хинди', Turkish: 'Турски', Polish: 'Полски', Swedish: 'Шведски', Norwegian: 'Норвежки', Danish: 'Датски', Finnish: 'Фински',
@@ -119,7 +120,7 @@ export default function LanguageMap() {
         <div className="play-bar">
           <span className="play-dots" aria-hidden="true"><i /><i /><i /></span>
           <span className="play-edition">hello-{lang.toLowerCase()}.sdev</span>
-          <button className="play-run" disabled={busy} onClick={async () => { setBusy(true); setRes(await playSdev(code)); setBusy(false); }}>▶ Run</button>
+          <button className="play-run" disabled={busy} onClick={async () => { setBusy(true); const r = await playSdev(code); setRes(r); setBusy(false); if (!r.error) { ranLanguage(lang); noteRun({ ok: true }); } }}>▶ Run</button>
         </div>
         <pre className="code play-canon" dir="auto">
           {code.split('\n').map((line, n) => (

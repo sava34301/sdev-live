@@ -7,6 +7,7 @@ import type { RunResult } from '../../sdev/types';
 import { createEditor, insertText, setDoc } from './editor';
 import { OutputPanel } from './OutputPanel';
 import { EXAMPLES } from './examples';
+import { noteRun } from '../../progress/progress';
 
 const SYMBOLS = ['::', ';;', '"', '(', ')', '+'];
 const storeKey = (i: number) => `sdev-live:sandbox:${i}`;
@@ -28,7 +29,9 @@ export default function Sandbox() {
   const run = async () => {
     const code = viewRef.current?.state.doc.toString() ?? '';
     setBusy(true);
-    setResult(await runSdev(code));
+    const r = await runSdev(code);
+    setResult(r);
+    noteRun({ ok: r.ok });
     setBusy(false);
   };
   const runRef = useRef(run);
