@@ -1,0 +1,5 @@
+html, body, #root { height: 100%; margin: 0; background: #000; overflow: hidden; }
+.present { position: fixed; inset: 0; cursor: none; }
+.present:hover { cursor: default; }
+.present-black { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .35s; }
+.present-black.on { opacity: 1; }

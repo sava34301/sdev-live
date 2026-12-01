@@ -1,0 +1,4 @@
+{
+  "_comment": "Add a partner only with the company's written consent. Example entry: { \"name\": \"Company\", \"logo\": \"/media/partner.png\", \"text\": { \"bg\": \"С подкрепата на\", \"en\": \"Supported by\" } }",
+  "partners": []
+}

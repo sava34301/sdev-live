@@ -1,0 +1,18 @@
+{
+  "sessionId": "jaa-2026",
+  "publicUrl": "https://live.sdev.codes",
+  "shortUrl": "sdev.codes/live",
+  "qrText": "live.sdev.codes",
+  "sdevSite": "https://sdev.codes",
+  "eventName": {
+    "bg": "Национален есенен турнир по ИТ „Джон Атанасов“",
+    "en": "John Atanasoff National Autumn IT Tournament"
+  },
+  "defenseDate": "",
+  "talkMinutes": 15,
+  "warnAtMinutes": 12,
+  "certVerifyBase": "https://live.sdev.codes/cert/",
+  "certRetentionDays": 365,
+  "maxCertsPerDevice": 3,
+  "author": "Сава Миланов"
+}

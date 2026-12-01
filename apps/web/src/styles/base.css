@@ -1,0 +1,84 @@
+/* Design tokens: the presentation's palette ("Paper & Ink"). */
+:root {
+  --c-blue: #2F5BFF;
+  --c-yellow: #FFD23F;
+  --c-green: #1DB36B;
+  --c-ink: #141414;
+  --c-paper: #FAFAF7;
+  --c-red: #E5484D;
+
+  --bg: #FAFAF7;
+  --surface: #FFFFFF;
+  --surface-2: #F0F0EA;
+  --text: #141414;
+  --muted: #5B5F66;
+  --muted-strong: #3A3D42;
+  --line: #E2E2DA;
+  --code-bg: #F3F3EC;
+  --active-line: rgba(47, 91, 255, .06);
+  --c-string: #A35200;
+  --c-number: #7A3FD1;
+  --c-green-ink: #0E7C47;
+  --shadow: 0 1px 2px rgba(20, 20, 20, .06), 0 8px 24px rgba(20, 20, 20, .06);
+  --radius: 18px;
+  --font: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F0F10;
+    --surface: #1A1A1C;
+    --surface-2: #232326;
+    --text: #FAFAF7;
+    --muted: #A2A6AD;
+    --muted-strong: #C9CCD1;
+    --line: #2C2C30;
+    --code-bg: #161618;
+    --active-line: rgba(122, 150, 255, .10);
+    --c-blue: #6E8BFF;
+    --c-string: #FFB070;
+    --c-number: #C3A4FF;
+    --c-green-ink: #4AD992;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F0F10; --surface: #1A1A1C; --surface-2: #232326; --text: #FAFAF7; --muted: #A2A6AD; --muted-strong: #C9CCD1;
+  --line: #2C2C30; --code-bg: #161618; --c-blue: #6E8BFF; color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 17px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+img { max-width: 100%; display: block; }
+a { color: var(--c-blue); }
+.mono, code, pre { font-family: var(--mono); }
+.muted { color: var(--muted); }
+.center { text-align: center; }
+.boot { min-height: 100vh; background: var(--bg); }
+:focus-visible { outline: 3px solid var(--c-blue); outline-offset: 2px; }
+
+.skeleton {
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--surface-2), var(--surface), var(--surface-2));
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+/* Show exactly what people type: no "<=" → "≤" ligatures in code. */
+code, pre, .cm-content, .mono, input { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
