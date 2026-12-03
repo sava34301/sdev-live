@@ -152,7 +152,7 @@ export default function Phone({ preview = false }: { preview?: boolean }) {
           <div className="overlay-body">
             <ErrorBoundary key={overlay}>
             <Suspense fallback={<div className="skeleton" style={{ height: 320 }} />}>
-              {overlay === 'sandbox' && <Sandbox />}
+              {overlay === 'sandbox' && <Sandbox dialects={available.dialectStudio} onMakeDialect={() => setOverlay('dialectStudio')} />}
               {overlay === 'compilerJourney' && <Modules />}
               {overlay === 'dialectStudio' && <DialectStudio />}
               {overlay === 'certificate' && <Certificate unlocked={state.unlocked.certificate} />}

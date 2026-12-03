@@ -25,7 +25,7 @@ function spawn(): Worker {
   return w;
 }
 
-function call<T>(msg: { kind: string; code?: string; custom?: Record<string, string> }, limit = TIME_LIMIT_MS): Promise<T | 'timeout'> {
+function call<T>(msg: { kind: string; code?: string; custom?: Record<string, string>; exact?: boolean }, limit = TIME_LIMIT_MS): Promise<T | 'timeout'> {
   worker ??= spawn();
   const w = worker;
   const id = nextId++;
@@ -74,11 +74,11 @@ export async function journeyFor(code: string, custom?: Record<string, string>):
 /** Prism v2 compiles with the self-hosted compiler first — give it longer. */
 export const V2_LIMIT_MS = 12_000;
 
-export async function playSdev(code: string): Promise<PlayResult> {
+export async function playSdev(code: string, opts: { exact?: boolean } = {}): Promise<PlayResult> {
   const v2 = code.trimStart().startsWith('#!sdev v2');
   const empty: PlayResult = { lines: [], commands: [], ms: 0, edition: v2 ? 'v2' : 'v1', canonical: null, changed: false, notes: [] };
   try {
-    const r = await call<PlayResult>({ kind: 'play', code }, v2 ? V2_LIMIT_MS : TIME_LIMIT_MS);
+    const r = await call<PlayResult>({ kind: 'play', code, exact: opts.exact }, v2 ? V2_LIMIT_MS : TIME_LIMIT_MS);
     return r === 'timeout' ? { ...empty, timeout: true } : r;
   } catch (e) {
     return { ...empty, error: String((e as Error).message) };
