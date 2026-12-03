@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "SDEV Live — interactive second screen for the SDEV defense",
+  "description": "SDEV Live \u2014 interactive second screen for the SDEV defense",
   "scripts": {
     "dev": "concurrently -k -n server,web -c blue,green \"npm:dev:server\" \"npm:dev:web\"",
     "dev:web": "vite --config apps/web/vite.config.ts",
@@ -15,7 +15,9 @@
     "loadtest": "tsx scripts/loadtest.ts",
     "extract-slides": "node scripts/extract-slides.mjs",
     "sync-sdev": "node scripts/sync-sdev.mjs",
-    "site-fonts": "node scripts/site-fonts.mjs"
+    "site-fonts": "node scripts/site-fonts.mjs",
+    "cf:dev": "npm run build && wrangler dev",
+    "cf:deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
@@ -35,6 +37,7 @@
     "ws": "^8.18.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
     "@types/node": "^22.10.1",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^18.3.12",
@@ -45,6 +48,7 @@
     "playwright-core": "^1.65.1",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
-    "vite": "^5.4.11"
+    "vite": "^5.4.11",
+    "wrangler": "^4.170.0"
   }
 }

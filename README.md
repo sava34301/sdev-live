@@ -122,22 +122,40 @@ Restart=always
 
 Ако лаптопът ще работи от локален сървър, а телефоните — от публичния, билдни с `VITE_SYNC_URL=wss://live.sdev.codes/ws npm run build`, за да пише контролният панел в публичния сървър.
 
-### Cloudflare Pages
+### Cloudflare (препоръчано): всичко в един Worker
 
-Сайтът може да се хоства на Cloudflare Pages. Настройки на проекта:
+`wrangler.jsonc` + `worker/index.ts` пускат целия SDEV Live в Cloudflare — без отделен сървър:
 
-| Настройка | Стойност |
-| --- | --- |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Root directory | (празно) |
+- **Worker** — сервира сайта (`dist/`) и праща `/ws` и `/api/*` към…
+- **Durable Object `LiveSession`** — пази състоянието на сесията, разпраща всяка смяна на слайд към телефоните по WebSocket (hibernation — неактивните връзки не струват нищо) и пази сертификатите в собствената си SQLite база: номер, име, дата; лимит 3 на устройство (хеширан идентификатор); изтриване след 1 година (ежедневна аларма). Работи в безплатния план на Workers.
 
-Важно: Pages хоства само статичните файлове. Синхронизацията на живо (`/ws`) и сертификатите (`/api/cert`) идват от Node сървъра (`npm start`), който трябва да работи отделно — на VPS, Render, Fly.io или на лаптопа. Тогава:
+Всичко е на един адрес, така че `VITE_API_URL` не трябва (ако си го добавил в Pages — махни го).
 
-- в Cloudflare Pages → Settings → Environment variables добави `VITE_API_URL=https://адрес-на-сървъра` (адресът за WebSocket се извежда от него) и пусни нов билд;
-- на сървъра добави в `.env` `ALLOWED_ORIGINS=https://твоят-проект.pages.dev` (или `https://live.sdev.codes`), за да може сайтът да вика `/api`.
+**Публикуване от GitHub (Workers Builds):**
 
-Без сървър слайдовете и контролният панел работят (през `BroadcastChannel` на лаптопа), но телефоните няма да се свържат и сертификатите няма да се издават.
+1. Cloudflare → Workers & Pages → **Create** → **Workers** → **Import a repository** → `sava34301/sdev-live`.
+2. Build command: `npm run build` · Deploy command: `npx wrangler deploy` · Root directory: празно.
+3. След първото публикуване: Worker → **Settings → Variables and Secrets** → **Add** → тип **Secret**, име `CONTROL_KEY`, стойност — дълъг случаен ключ. После **Deployments → Redeploy** (или нов commit).
+4. **Settings → Domains & Routes → Add → Custom domain** → `live.sdev.codes` (ако `sdev.codes` е в същия Cloudflare акаунт).
+5. Старият Pages проект вече не е нужен — изтрий го или го откачи от репото, за да няма два сайта.
+
+**Или от лаптопа:**
+
+```bash
+npx wrangler login
+npx wrangler secret put CONTROL_KEY
+npm run cf:deploy
+```
+
+**Проверка:** `https://live.sdev.codes/api/health` → `{"ok":true,…,"runtime":"cloudflare"}`; в `/control` горе пише „сървър: свързан“.
+
+**Локално в средата на Cloudflare:** създай `.dev.vars` с `CONTROL_KEY=…` и пусни `npm run cf:dev` (http://localhost:8787).
+
+Тествано локално в `wrangler dev` (истинският `workerd`): 300 телефона — смяна на слайд до последния за под 33 ms; сертификат → проверка; данните остават след рестарт; лимитът от 3 на устройство връща 429.
+
+### Cloudflare Pages + отделен Node сървър (алтернатива)
+
+Ако все пак ползваш Pages само за статичния сайт (Build output directory: `dist`), сървърът (`npm start`) трябва да работи отделно: в Pages добави `VITE_API_URL=https://адрес-на-сървъра`, а на сървъра — `ALLOWED_ORIGINS=https://твоят-проект.pages.dev`.
 
 ## Съдържание (без промяна на код)
 
