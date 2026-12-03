@@ -1,19 +1,27 @@
-// The "Live" deck: the same 15 slides (texts and speaker notes from the Claude
-// Slides export), redesigned in the sdev.codes style, with live parts that
-// really run on the presenter's laptop — the SDEV engine in a Web Worker.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+// The presentation: 15 slides that tell one story (see slides/story.ts), in
+// two designs — "classic" (the look of the original Claude Slides deck) and
+// "live" (sdev.codes). Every piece of code on a slide really runs on the
+// presenter's laptop: the SDEV engine in a Web Worker.
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import config from '@content/config.json';
-import { playSdev } from '../sdev/client';
-import type { PlayResult } from '../sdev/types';
+import { journeyFor, playSdev } from '../sdev/client';
+import type { JNode, JourneyData, PlayResult } from '../sdev/types';
 import { CodeBlock } from '../cards/CodeBlock';
 import { canvasSize, drawCommands } from '../cards/canvasDraw';
 import { ALL_EXAMPLES } from '../experiences/playground/examples';
 import { WORLD_LAND_PATH } from '../experiences/languages/worldLand';
-import { COORDS, LANGS, SHOWN, project, reverseTable } from '../experiences/languages/LanguageMap';
+import { BG_NAMES, COORDS, LANGS, SAMPLE, project, reverseTable, translateTo } from '../experiences/languages/LanguageMap';
+import { ENGLISH, PROGRAM, SLOTS, translate, type Words } from '../experiences/dialect/dialect';
+import { STORY } from '../slides/story';
+import type { SlideId } from '../shared/state';
 import './live-deck.css';
 
-const TOTAL = 15;
+export type DeckTheme = 'live' | 'classic';
+const ThemeCtx = createContext<DeckTheme>('live');
+
+const TOTAL = STORY.length;
 const d = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
+const example = (id: string) => ALL_EXAMPLES.find((e) => e.id === id)!.code;
 
 // ---- Live runs (cached per code, so revisiting a slide is instant) ----------
 const runs = new Map<string, Promise<PlayResult>>();
@@ -29,6 +37,29 @@ function useRun(code: string, enabled = true): PlayResult | null {
   return r;
 }
 
+const journeys = new Map<string, Promise<JourneyData | null>>();
+function useJourney(code: string): JourneyData | null {
+  const [j, setJ] = useState<JourneyData | null>(null);
+  useEffect(() => {
+    let alive = true;
+    if (!journeys.has(code)) journeys.set(code, journeyFor(code));
+    journeys.get(code)!.then((x) => { if (alive) setJ(x); });
+    return () => { alive = false; };
+  }, [code]);
+  return j;
+}
+
+/** Counts 0, 1, 2… every `ms` while the slide is shown (for step animations). */
+function useTicker(ms: number, max: number, startAfter = 0) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let id = 0;
+    const t = window.setTimeout(() => { id = window.setInterval(() => setN((x) => (x < max ? x + 1 : x)), ms); }, startAfter);
+    return () => { window.clearTimeout(t); window.clearInterval(id); };
+  }, [ms, max, startAfter]);
+  return n;
+}
+
 function LiveCanvas({ result, className }: { result: PlayResult | null; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -41,13 +72,14 @@ function LiveCanvas({ result, className }: { result: PlayResult | null; classNam
   return <canvas ref={ref} className={`ld-canvas ${result?.commands.length ? 'in' : ''} ${className ?? ''}`} />;
 }
 
-function Out({ result, delay = 0 }: { result: PlayResult | null; delay?: number }) {
+function Out({ result, delay = 0, max = 99 }: { result: PlayResult | null; delay?: number; max?: number }) {
   if (!result) return <div className="ld-out wait">▍</div>;
+  const lines = result.lines.slice(0, max);
   return (
     <div className="ld-out">
-      {result.lines.map((l, i) => <div key={i} className="ld-line" style={d(delay + i * 260)}>› {l}</div>)}
+      {lines.map((l, i) => <div key={i} className="ld-line" style={d(delay + i * 260)}>› {l}</div>)}
       {result.error && <div className="ld-line err" style={d(delay)}>{result.error}</div>}
-      {!result.error && <div className="ld-ok" style={d(delay + result.lines.length * 260)}>✓ {result.ms.toFixed(1)} ms</div>}
+      {!result.error && <div className="ld-ok" style={d(delay + lines.length * 260)}>✓ {result.ms.toFixed(1)} ms</div>}
     </div>
   );
 }
@@ -66,21 +98,30 @@ function Count({ to, delay = 0, group = false }: { to: number; delay?: number; g
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [to, delay]);
-  return <>{group ? n.toLocaleString('bg-BG').replace(/ /g, ' ') : n}</>;
+  return <>{group ? n.toLocaleString('bg-BG').replace(/\s/g, ' ') : n}</>;
 }
 
 // ---- Chrome ---------------------------------------------------------------
-function Frame({ n, label, right, tone = 'paper', children }: { n: number; label: string; right?: string; tone?: 'paper' | 'ink' | 'lime'; children: ReactNode }) {
+function Logo({ big }: { big?: boolean }) {
+  const theme = useContext(ThemeCtx);
+  return theme === 'classic'
+    ? <span className={`ld-logo dots ${big ? 'big' : ''}`}><b /><b /><b />sdev</span>
+    : <span className={`ld-logo ${big ? 'big' : ''}`}><i>S.</i>sdev</span>;
+}
+
+function Frame({ id, right, tone = 'paper', children }: { id: SlideId; right?: string; tone?: 'paper' | 'ink' | 'lime'; children: ReactNode }) {
+  const s = STORY.find((x) => x.id === id)!;
+  const theme = useContext(ThemeCtx);
   return (
-    <div className={`ld-slide tone-${tone}`}>
+    <div className={`ld-slide ${theme} tone-${tone} ld-s-${id}`}>
       <header className="ld-eyebrow">
-        <span className="ld-label">§{String(n - 1).padStart(2, '0')} — {label}</span>
+        <span className="ld-label ld-section">{theme === 'classic' ? String(s.index).padStart(2, '0') + ' · ' + s.section : `§${String(s.index).padStart(2, '0')} — ${s.section}`}</span>
         {right && <span className="ld-label">{right}</span>}
       </header>
       {children}
       <footer className="ld-foot">
-        <span className="ld-logo"><i>S.</i>sdev</span>
-        <span className="ld-label">{String(n).padStart(2, '0')} / {TOTAL}</span>
+        <Logo />
+        <span className="ld-label">{String(s.index + 1).padStart(2, '0')} / {TOTAL}</span>
       </footer>
     </div>
   );
@@ -91,16 +132,21 @@ function H({ children, size = 128, className }: { children: ReactNode; size?: nu
 }
 const Ser = ({ children }: { children: ReactNode }) => <span className="ld-serif">{children}</span>;
 const Line = ({ i, children }: { i: number; children: ReactNode }) => <span className="ld-mask"><span style={d(i * 110)}>{children}</span></span>;
+/** "Now on your phone: …" — the moment the presenter unlocks something. */
+const PhoneCue = ({ children, delay = 1200 }: { children: ReactNode; delay?: number }) => (
+  <span className="ld-cue ldrv" style={d(delay)}><i aria-hidden="true" />{children}</span>
+);
 
-// ---- Slides ---------------------------------------------------------------
+// ---- 01 Cover --------------------------------------------------------------
 const FORGE = ['forjar', 'forger', 'schmieden', 'forgiare', 'smeden', 'ковать', '铸造', '鍛造', '단조', 'dövmek', 'kuć', 'smida', 'σφυρηλατώ', 'кувати', 'kovat', 'forja', 'kovácsol', 'изкова'];
 
 function Cover() {
+  const theme = useContext(ThemeCtx);
   return (
-    <div className="ld-slide tone-paper ld-cover">
+    <div className={`ld-slide ${theme} tone-paper ld-cover ld-s-cover`}>
       <header className="ld-eyebrow">
-        <span className="ld-logo big"><i>S.</i>sdev</span>
-        <span className="ld-pill">Национален есенен турнир по ИТ „Джон Атанасов“</span>
+        <Logo big />
+        <span className="ld-pill">{config.eventName.bg}</span>
       </header>
       <div className="ld-cover-main">
         <H size={176}>
@@ -116,6 +162,7 @@ function Cover() {
   );
 }
 
+// ---- 02 Problem -------------------------------------------------------------
 const HELLO = [
   { n: '01', lang: 'HTML+CSS', what: 'за сайт', code: '<p>Здравей</p>' },
   { n: '02', lang: 'JavaScript', what: 'за логика', code: 'console.log("Здравей");' },
@@ -123,9 +170,9 @@ const HELLO = [
   { n: '04', lang: 'Python', what: 'за данни', code: 'print("Здравей")' },
 ];
 function Problem() {
-  const r = useRun('speak("Здравей")');
+  const r = useRun('кажи("Здравей")');
   return (
-    <Frame n={2} label="Проблемът днес">
+    <Frame id="problem" right="днес">
       <H size={120}><Line i={0}>Пет езика за <Ser>една идея?</Ser></Line></H>
       <div className="ld-grid4">
         {HELLO.map((h, i) => (
@@ -139,99 +186,51 @@ function Problem() {
       <div className="ld-answer ldrv" style={d(900)}>
         <span className="ld-chip">Scratch</span>
         <span>Помага в началото, но бързо удря таван и не води до истински проекти.</span>
-        <span className="ld-sdev"><CodeBlock code={'speak("Здравей")'} /><Out result={r} delay={1300} /></span>
+        <span className="ld-sdev"><CodeBlock code={'кажи("Здравей")'} /><Out result={r} delay={1300} /></span>
       </div>
     </Frame>
   );
 }
 
+// ---- 03 Idea ----------------------------------------------------------------
 function Idea() {
-  const canvas = useRun(ALL_EXAMPLES.find((e) => e.id === 'canvas')!.code);
-  const pipe = useRun(ALL_EXAMPLES.find((e) => e.id === 'pipe')!.code);
-  const blink = useRun(ALL_EXAMPLES.find((e) => e.id === 'blink')!.code);
+  const canvas = useRun(example('canvas'));
+  const pipe = useRun(example('pipe'));
+  const blink = useRun(example('blink'));
   return (
-    <Frame n={3} label="Отговорът SDEV" tone="lime">
+    <Frame id="idea" tone="lime" right="уеб · игри · данни · платки">
       <H size={116}><Line i={0}>Един език. <Ser>Една среда.</Ser></Line></H>
       <div className="ld-grid4 tall">
         <div className="ld-card ldrv" style={d(300)}><span className="ld-label">01</span><b>Сайтове</b><small>страници и приложения</small><CodeBlock code={'#!sdev v2\nset _ to page("Hello Web")\nset html to endpage()'} /></div>
-        <div className="ld-card ink ldrv" style={d(420)}><span className="ld-label">02 · на живо</span><b>Игри</b><small>2D графика и карти</small><LiveCanvas result={canvas} /></div>
-        <div className="ld-card ldrv" style={d(540)}><span className="ld-label">03 · на живо</span><b>Данни</b><small>машинно обучение</small><CodeBlock code={'suites\n  |> sift(s -> s.pct >= 95)\n  |> each(…)'} /><Out result={pipe} delay={900} /></div>
-        <div className="ld-card ink ldrv" style={d(660)}><span className="ld-label">04 · на живо</span><b>Платки</b><small>Arduino, ESP32, Pico</small><pre className="ld-cpp">{blink?.ino?.split('\n').filter((l) => /pinMode|digitalWrite|delay/.test(l)).slice(0, 4).join('\n') ?? '▍'}</pre></div>
+        <div className="ld-card ink ldrv" style={d(420)}><span className="ld-label">02 · на живо</span><b>Игри</b><small>2D графика</small><LiveCanvas result={canvas} /></div>
+        <div className="ld-card ldrv" style={d(540)}><span className="ld-label">03 · на живо</span><b>Данни</b><small>филтри и потоци</small><CodeBlock code={'suites\n  |> sift(s -> s.pct >= 95)\n  |> each(…)'} /><Out result={pipe} delay={900} max={3} /></div>
+        <div className="ld-card ink ldrv" style={d(660)}><span className="ld-label">04 · на живо</span><b>Платки</b><small>SDEV → C++ за Arduino</small><pre className="ld-cpp">{blink?.ino?.split('\n').filter((l) => /pinMode|digitalWrite|delay/.test(l)).slice(0, 4).join('\n') ?? '▍'}</pre></div>
       </div>
     </Frame>
   );
 }
 
-function Pillars() {
-  const P = [
-    { n: '01', t: 'Достъпно начало', b: 'Classic v1 и Prism v2. Пиши на 26 говорими езика, в собствен диалект или свободно, без фиксиран синтаксис.' },
-    { n: '02', t: 'Един език за всичко', b: 'Уеб, прозоречни и графични приложения, карти, класна стая на живо и 30 вида микроконтролери.' },
-    { n: '03', t: 'Инженерна мощ', b: 'Самохостващ се компилатор, написан на SDEV, превежда кода до WebAssembly или програми за Linux и Windows.' },
-  ];
-  return (
-    <Frame n={4} label="Какво е SDEV" right="три стълба">
-      <H size={120}><Line i={0}>Три стълба <Ser>на проекта.</Ser></Line></H>
-      <div className="ld-cols3">
-        {P.map((p, i) => (
-          <div key={p.n} className="ld-pillar ldrv" style={d(250 + i * 160)}>
-            <span className="ld-big-n">{p.n}</span>
-            <b>{p.t}</b>
-            <p>{p.b}</p>
-          </div>
-        ))}
-      </div>
-    </Frame>
-  );
-}
-
+// ---- 04 Editions ------------------------------------------------------------
+const V1 = 'forge n be 3\ncycle n > 0 ::\n  speak(n)\n  n be n - 1\n;;\nspeak("Старт!")';
+const V2 = '#!sdev v2\nto greet with name\n  return "Hi, " + name\nend\nsay greet("Ana")';
+const NS = 'output Hello\nname1 will be Twenty\nterminal name1';
 function Editions() {
-  const v2 = useRun('#!sdev v2\nto greet with name\n  return "Hi, " + name\nend\nsay greet("Ana")');
-  const ns = useRun('output Hello\nname1 will be Twenty\nterminal name1');
-  const bg = useRun('изкова n бъде 1\nцикъл n <= 3 ::\n  кажи(n)\n  n бъде n + 1\n;;');
-  return (
-    <Frame n={5} label="Езикът" right="+ sdev:ai (!#ai) и Classic v1">
-      <H size={100}><Line i={0}>Три начина <Ser>да пишеш.</Ser></Line></H>
-      <div className="ld-cols3">
-        <div className="ld-ed ldrv" style={d(250)}>
-          <span className="ld-label">PRISM V2 · #!sdev v2</span><b>Обикновен английски</b>
-          <p>Без скоби и точка и запетая. Компилира се до WebAssembly и x86-64.</p>
-          <div className="ld-term"><CodeBlock code={'to greet with name\n  return "Hi, " + name\nend\nsay greet("Ana")'} /><Out result={v2} delay={1100} /></div>
-        </div>
-        <div className="ld-ed ldrv" style={d(400)}>
-          <span className="ld-label">NO-SYNTAX · без хедър</span><b>Пиши каквото мислиш</b>
-          <p>Свободен текст или навици от Python и JS — SDEV го превръща в истински код, локално.</p>
-          <div className="ld-term"><CodeBlock code={'output Hello\nname1 will be Twenty\nterminal name1'} /><Out result={ns} delay={1300} /></div>
-          <div className="ld-tags"><span className="ld-chip lime">asWritten()</span><small>работещ код никога не се пренаписва</small></div>
-          <div className="ld-tags"><span className="ld-chip">WebGPU</span><small>по желание — локален ИИ в браузъра</small></div>
-        </div>
-        <div className="ld-ed ldrv" style={d(550)}>
-          <span className="ld-label">DIALECTS · #!dialect</span><b>26 езика + твой диалект</b>
-          <p>Превежда се към Prism v2 по точни правила — без ИИ.</p>
-          <ul className="ld-map">{[['forge', 'изкова'], ['speak', 'кажи'], ['cycle', 'цикъл']].map(([a, b], i) => <li key={a} style={d(900 + i * 220)}><code>{a}</code><span>→</span><b>{b}</b></li>)}</ul>
-          <div className="ld-term"><Out result={bg} delay={1700} /></div>
-        </div>
-      </div>
-    </Frame>
-  );
-}
-
-function Numbers() {
-  const N = [
-    { v: 26, l: 'говорими езика за ключовите думи' },
-    { v: 881, l: 'функции в справочника на средата' },
-    { v: 30, l: 'вида микроконтролери — Arduino, ESP32, Pico' },
-    { v: 10232, l: 'библиотеки в каталога за хардуер', g: true },
-    { v: 1024, l: 'файла, около 650 — на самия SDEV', plus: true, g: true },
-    { v: 88, l: 'автоматични теста на компилатора' },
+  const r1 = useRun(V1);
+  const r2 = useRun(V2);
+  const r3 = useRun(NS);
+  const cols = [
+    { tag: 'CLASSIC V1', t: 'Кратки думи', p: 'forge, speak, cycle — и блокове с :: и ;;', code: V1, r: r1 },
+    { tag: 'PRISM V2 · #!sdev v2', t: 'Почти английски', p: 'Без скоби и без точка и запетая.', code: V2.replace('#!sdev v2\n', ''), r: r2 },
+    { tag: 'NO-SYNTAX', t: 'Както ти дойде', p: 'SDEV разбира намерението и показва как го е прочел.', code: NS, r: r3 },
   ];
   return (
-    <Frame n={6} label="Мащабът в числа">
-      <H size={120}><Line i={0}>SDEV <Ser>в числа.</Ser></Line></H>
-      <div className="ld-nums">
-        {N.map((x, i) => (
-          <div key={x.l} className="ld-num ldrv" style={d(200 + i * 110)}>
-            <b><Count to={x.v} delay={300 + i * 110} group={x.g} />{x.plus ? '+' : ''}</b>
-            <span>{x.l}</span>
+    <Frame id="editions" right="+ sdev:ai — компактен вариант за ИИ">
+      <H size={110}><Line i={0}>Три начина <Ser>да пишеш.</Ser></Line></H>
+      <div className="ld-cols3">
+        {cols.map((c, i) => (
+          <div key={c.tag} className="ld-ed ldrv" style={d(250 + i * 150)}>
+            <span className="ld-label">{c.tag}</span><b>{c.t}</b><p>{c.p}</p>
+            <div className="ld-term"><CodeBlock code={c.code} /><Out result={c.r} delay={1000 + i * 300} max={4} /></div>
           </div>
         ))}
       </div>
@@ -239,98 +238,174 @@ function Numbers() {
   );
 }
 
-function Code() {
-  const en = 'conjure greet(who) ::\n  yield "Hello, " + who + "!"\n;;\nforge team be ["Ada", "Linus"]\niterate name through team ::\n  speak(greet(name))\n;;';
-  const bg = 'извикай scale(x) ::\n  върни x * 2\n;;\nизкова n бъде 1\nцикъл n <= 3 ::\n  кажи("Step " + n + " → " + scale(n))\n  n бъде n + 1\n;;';
-  const r1 = useRun(en);
-  const r2 = useRun(bg);
+// ---- 05 Languages -----------------------------------------------------------
+function Languages() {
+  const langs = useMemo(() => ['Bulgarian', ...LANGS.filter((l) => l !== 'Bulgarian')], []);
+  const i = useTicker(2000, 10_000, 600) % langs.length;
+  const lang = langs[i];
+  const code = useMemo(() => translateTo(SAMPLE, reverseTable(lang)), [lang]);
+  const r = useRun(SAMPLE);
+  const vb = [0, 20, 1000, 395];
+  const rad = 6;
   return (
-    <Frame n={7} label="Кодът" tone="ink">
-      <H size={104}><Line i={0}>Една идея, <Ser>два езика.</Ser></Line></H>
-      <div className="ld-cols2">
-        <div className="ld-editor ldrv" style={d(250)}><div className="ld-tab">main.sdev — английски</div><CodeBlock code={en} /><Out result={r1} delay={1200} /></div>
-        <div className="ld-editor ldrv" style={d(400)}><div className="ld-tab">hello-bulgarian.sdev — български</div><CodeBlock code={bg} /><Out result={r2} delay={1700} /></div>
+    <Frame id="languages" right="ключовите думи на 26 езика">
+      <div className="ld-langs">
+        <div className="ld-langs-left">
+          <H size={112}><Line i={0}><Count to={26} delay={300} /> езика.</Line><Line i={1}><Ser>Една програма.</Ser></Line></H>
+          <div className="ld-mapcard ldrv" style={d(300)}>
+            <svg viewBox={vb.join(' ')} className="ld-world">
+              <path d={WORLD_LAND_PATH} className="ld-land" strokeWidth={0.6} />
+              {LANGS.map((l) => {
+                const [x, y] = project(COORDS[l]);
+                const on = l === lang;
+                return <g key={l}>{on && <circle cx={x} cy={y} r={rad * 2.4} className="ld-ping"><animate attributeName="r" values={`${rad};${rad * 3.4};${rad}`} dur="2s" repeatCount="indefinite" /></circle>}<circle cx={x} cy={y} r={on ? rad * 1.3 : rad * 0.8} className={on ? 'ld-dot on' : 'ld-dot'} /></g>;
+              })}
+            </svg>
+          </div>
+        </div>
+        <div className="ld-editor ld-langcode ldrv" style={d(450)}>
+          <div className="ld-tab"><span key={lang} className="ld-swap">{BG_NAMES[lang] ?? lang}</span><small>{i + 1} / {langs.length}</small></div>
+          <div key={lang} className="ld-swap"><CodeBlock code={code} /></div>
+          <Out result={r} delay={900} />
+          <p className="ld-same">Същият резултат — на всеки език.</p>
+        </div>
       </div>
-      <div className="ld-keys ldrv" style={d(900)}><kbd>Ctrl</kbd>+<kbd className="press">Enter</kbd><span>истински резултат — изпълнен току-що от SDEV на този лаптоп</span></div>
     </Frame>
   );
 }
 
-function Ide() {
-  const F = [['Time-Travel дебъгер', 'връща програмата стъпка назад'], ['Класна стая на живо', 'учител и ученици в реално време'], ['Тетрадки и Scratchpad', 'код, смесен с обяснения'], ['881 функции', 'справочник и проверка на грешки'], ['Desktop, CLI, VS Code', 'и извън браузъра']];
+// ---- 06 Live code -----------------------------------------------------------
+function Code() {
+  const code = example('spiral');
+  const r = useRun(code);
   return (
-    <Frame n={8} label="Средата" right="sdev.codes · без инсталация">
-      <H size={112}><Line i={0}>Една среда <Ser>за всичко.</Ser></Line></H>
+    <Frame id="code" tone="ink" right="graphics.sdev · от sdev.codes">
+      <div className="ld-draw">
+        <div className="ld-draw-left">
+          <H size={100}><Line i={0}>Код, <Ser>който</Ser></Line><Line i={1}><Ser>рисува.</Ser></Line></H>
+          <div className="ld-editor ldrv" style={d(300)}><div className="ld-tab">graphics.sdev <kbd>Ctrl</kbd>+<kbd className="press">Enter</kbd></div><CodeBlock code={code.replace(/^\/\/.*\n/, '')} /></div>
+        </div>
+        <div className="ld-draw-right">
+          <LiveCanvas result={r} className="big" />
+          <PhoneCue delay={1800}>Ваш ред: пясъчникът е на телефона</PhoneCue>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+// ---- 07 Dialects ------------------------------------------------------------
+const PIRATE: Words = { forge: 'скрий', be: 'е', speak: 'викни', iterate: 'плавай', through: 'по', conjure: 'заклинание', yield: 'дай' };
+function Dialects() {
+  const r = useRun(PROGRAM);
+  const shown = useTicker(420, SLOTS.length, 900);
+  const words = useMemo(() => {
+    const w = { ...ENGLISH };
+    SLOTS.slice(0, shown).forEach((s) => { w[s] = PIRATE[s]; });
+    return w;
+  }, [shown]);
+  const mine = translate(PROGRAM, ENGLISH, words);
+  return (
+    <Frame id="dialects" right="Dialect Studio">
+      <H size={112}><Line i={0}>Преименувай <Ser>всяка дума.</Ser></Line></H>
+      <div className="ld-dia2">
+        <div className="ld-editor ldrv" style={d(250)}><div className="ld-tab">main.sdev — английски</div><CodeBlock code={PROGRAM} /></div>
+        <ul className="ld-map ldrv" style={d(400)}>
+          {SLOTS.map((s, k) => <li key={s} className={k < shown ? 'on' : ''}><code>{s}</code><span>→</span><b>{PIRATE[s]}</b></li>)}
+        </ul>
+        <div className="ld-editor ldrv" style={d(550)}><div className="ld-tab">#!dialect пиратски</div><CodeBlock code={mine} /><Out result={shown >= SLOTS.length ? r : null} delay={200} /></div>
+      </div>
+      <div className="ld-dia-foot">
+        <span className="ld-chip ink ldrv" style={d(700)}>Точен превод, дума по дума — без ИИ</span>
+        <PhoneCue delay={1400}>Направи свой диалект на телефона</PhoneCue>
+      </div>
+    </Frame>
+  );
+}
+
+// ---- 08 IDE -----------------------------------------------------------------
+function Ide() {
+  const F = [['Time-Travel дебъгер', 'програмата върви и назад, стъпка по стъпка'], ['Класна стая на живо', 'учител и ученици в реално време'], ['Тетрадки', 'код, смесен с обяснения'], ['Desktop · CLI · VS Code', 'и извън браузъра']];
+  return (
+    <Frame id="ide" right="sdev.codes/ide">
+      <H size={112}><Line i={0}>Среда <Ser>без инсталация.</Ser></Line></H>
       <div className="ld-ide">
         <div className="ld-browser ldrv" style={d(250)}><div className="ld-browser-bar"><i /><i /><i /><span>sdev.codes/ide</span></div><img src="/media/ide.png" alt="" /></div>
-        <ol className="ld-feat">{F.map(([a, b], i) => <li key={a} className="ldrv" style={d(400 + i * 120)}><span>{i + 1}</span><b>{a}</b><small>{b}</small></li>)}</ol>
-      </div>
-    </Frame>
-  );
-}
-
-function Dialects() {
-  const langs = useMemo(() => ['Bulgarian', ...LANGS.filter((l) => l !== 'Bulgarian' && l !== 'English')], []);
-  const [i, setI] = useState(0);
-  useEffect(() => { const id = window.setInterval(() => setI((x) => (x + 1) % langs.length), 1800); return () => window.clearInterval(id); }, [langs]);
-  const lang = langs[i];
-  const rev = reverseTable(lang);
-  const vb = [425, 45, 317, 125];
-  const r = vb[2] / 140;
-  return (
-    <Frame n={9} label="Диалектите" right="Dialect Studio">
-      <div className="ld-dia">
         <div>
-          <H size={112}><Line i={0}>Преименувай</Line><Line i={1}><Ser>всяка дума.</Ser></Line></H>
-          <ol className="ld-feat small">
-            {[['26 езика, вградени', 'forge → изкова, speak → кажи'], ['Твой собствен диалект', 'ключови думи, блокове, оператори'], ['Точен превод — без ИИ', 'всеки диалект става Prism v2'], ['Кодов анализатор', 'свободен текст → работещ код, с локален ИИ']].map(([a, b], k) => <li key={a} className="ldrv" style={d(300 + k * 120)}><span>{k + 1}</span><b>{a}</b><small>{b}</small></li>)}
-          </ol>
-        </div>
-        <div className="ld-mapcard ldrv" style={d(300)}>
-          <svg viewBox={vb.join(' ')} className="ld-world">
-            <path d={WORLD_LAND_PATH} fill="rgba(19,22,27,.07)" stroke="rgba(19,22,27,.25)" strokeWidth={vb[2] / 1400} />
-            {LANGS.map((l) => {
-              const [x, y] = project(COORDS[l]);
-              const on = l === lang;
-              return <g key={l}>{on && <circle cx={x} cy={y} r={r * 2.4} fill="rgba(205,255,41,.55)"><animate attributeName="r" values={`${r};${r * 3.2};${r}`} dur="1.8s" repeatCount="indefinite" /></circle>}<circle cx={x} cy={y} r={on ? r * 1.2 : r * 0.75} fill={on ? '#13161B' : '#0A714E'} stroke="#fff" strokeWidth={r * 0.3} /></g>;
-            })}
-          </svg>
-          <div className="ld-kw" key={lang}>
-            <div className="ld-kw-head"><span className="ld-label">{lang}</span><b>{rev.forge ?? 'forge'}</b></div>
-            <dl>{SHOWN.slice(0, 8).map((k) => <div key={k}><dt>{k}</dt><dd>{rev[k] ?? k}</dd></div>)}</dl>
-          </div>
+          <div className="ld-bignum ldrv" style={d(350)}><b><Count to={881} delay={500} /></b><span>вградени функции — със справочник и проверка, докато пишеш</span></div>
+          <ol className="ld-feat small">{F.map(([a, b], i) => <li key={a} className="ldrv" style={d(500 + i * 120)}><span>{i + 1}</span><b>{a}</b><small>{b}</small></li>)}</ol>
         </div>
       </div>
     </Frame>
   );
 }
 
-function Architecture() {
-  const M = [
-    { p: 'lang/ · bin/', t: 'Езиково ядро и компилатори', b: '~650 файла на SDEV, компилатори за v1 и v2, WebAssembly, sdev-vm, Linux, Windows и WASI.', c: 'ink' },
-    { p: 'dialect/ · agent/', t: 'Диалекти и анализатор', b: 'Собствени ключови думи и No-Syntax анализатор, който превръща текст в код.', c: 'lime' },
-    { p: 'IDE · CLI · Desktop · VS Code', t: 'Среда и инструменти', b: 'Редактор, справочник за 881 функции, Time-Travel дебъгер, тетрадки и класна стая.', c: 'green' },
-    { p: 'web · hardware · ml · oce', t: 'Уеб, хардуер, ML, OCE', b: 'Сайтове и 2D графика, 30 микроконтролера, невронни мрежи с GPU и двигателят OCE.', c: 'card' },
-  ];
+// ---- 09 Pipeline ------------------------------------------------------------
+const LINE = 'кажи(2 + 3 * 4)';
+function TreeView({ node, depth = 0 }: { node: JNode; depth?: number }) {
   return (
-    <Frame n={10} label="Архитектура" right="четири модула">
-      <H size={112}><Line i={0}>Четири модула. <Ser>Една система.</Ser></Line></H>
-      <div className="ld-mods">
-        {M.map((m, i) => <div key={m.t} className={`ld-mod m-${m.c} ldrv`} style={d(250 + i * 140)}><span className="ld-label">{m.p}</span><b>{m.t}</b><p>{m.b}</p></div>)}
-        <div className="ld-hub ldrv" style={d(900)}><i>S.</i></div>
+    <div className="ld-tnode">
+      <span className={`k-${node.kind}`} style={d(2000 + depth * 220)}>{node.kind === 'call' ? 'извикай' : node.label}</span>
+      {node.children.length > 0 && <div className="ld-tkids">{node.children.map((c) => <TreeView key={c.id} node={c} depth={depth + 1} />)}</div>}
+    </div>
+  );
+}
+function Pipeline() {
+  const j = useJourney(LINE);
+  const tick = useTicker(650, 100_000, 4200);
+  const steps = j?.steps ?? [];
+  // The machine replays in a loop (with a pause on the result) while the slide is up.
+  const step = steps.length ? tick % (steps.length + 4) : 0;
+  const cur = steps[Math.min(step, Math.max(0, steps.length - 1))];
+  const out = tick > 0 ? steps.slice(0, step + 1).find((s) => s.out)?.out : undefined;
+  const call = j?.tree?.children[0];
+  return (
+    <Frame id="pipeline" tone="ink" right="един ред, пет етапа">
+      <div className="ld-pipe-head">
+        <H size={88}><Line i={0}>Какво става, когато</Line><Line i={1}>натиснеш <Ser>„Пусни“?</Ser></Line></H>
+        <div className="ld-src ldrv" style={d(200)}><CodeBlock code={LINE} /></div>
       </div>
+      <ol className="ld-pipe">
+        <li className="ldrv" style={d(500)}>
+          <span className="ld-label">1 · превод</span>
+          <div className="ld-pairs">{j?.dialect?.pairs.map((p) => <div key={p.from}><code>{p.from}</code><span>→</span><b>{p.to}</b></div>) ?? '▍'}</div>
+          <small>българските думи стават английски</small>
+        </li>
+        <li className="ldrv" style={d(1100)}>
+          <span className="ld-label">2 · лексер</span>
+          <div className="ld-toks">{j?.tokens.map((t, k) => <span key={k} className={`tk-${t.cls}`} style={d(1300 + k * 90)}>{t.text}</span>)}</div>
+          <small>текстът се реже на думи</small>
+        </li>
+        <li className="ldrv" style={d(1700)}>
+          <span className="ld-label">3 · парсер</span>
+          <div className="ld-tree">{call ? <TreeView node={call} /> : '▍'}</div>
+          <small>* е по-дълбоко — смята се първо</small>
+        </li>
+        <li className="ldrv" style={d(2700)}>
+          <span className="ld-label">4 · байткод</span>
+          <ol className="ld-bc">{j?.instructions.filter((x) => x.op !== 'HALT').map((x) => <li key={x.ip} className={cur && tick > 0 && step < steps.length && cur.ip === x.ip ? 'on' : ''}><code>{x.op}</code> <i>{x.operand}</i></li>)}</ol>
+        </li>
+        <li className="ldrv" style={d(3400)}>
+          <span className="ld-label">5 · машина</span>
+          <div className="ld-stack">{tick > 0 && step < steps.length && (cur?.stack ?? []).map((v, k) => <span key={k}>{v}</span>)}</div>
+          <div className={`ld-result ${out ? 'in' : ''}`}>› {out ?? ''}</div>
+          <small>стекът стъпка по стъпка</small>
+        </li>
+      </ol>
+      <div className="ld-pipe-foot"><PhoneCue delay={3600}>Пусни свой ред през етапите — на телефона</PhoneCue></div>
     </Frame>
   );
 }
 
+// ---- 10 Compiler ------------------------------------------------------------
 function Compiler() {
-  const S = [['ЕТАП 0', 'sdev-seed.wasm', 'семенна VM на WebAssembly Text'], ['ЕТАП 1', 'sdev build compiler.sdev', 'компилира собствения си код'], ['ЕТАП 2', './stage1 compiler.sdev', 'новият компилатор го прави отново'], ['ПРОВЕРКА', 'cmp stage1 stage2', 'идентични — всеки байт']];
+  const S = [['ЕТАП 0', 'sdev-seed.wasm', 'малка семенна машина на WebAssembly'], ['ЕТАП 1', 'sdev build compiler.sdev', 'компилаторът компилира собствения си код'], ['ЕТАП 2', './stage1 compiler.sdev', 'новият компилатор го прави отново'], ['ПРОВЕРКА', 'cmp stage1 stage2', 'идентични — до последния байт']];
   return (
-    <Frame n={11} label="Под капака" right="self-hosting" tone="ink">
+    <Frame id="compiler" right="self-hosting" tone="ink">
       <div className="ld-comp">
         <div>
           <H size={120}><Line i={0}>Компилира</Line><Line i={1}><Ser>сам себе си.</Ser></Line></H>
-          <p className="ld-p ldrv" style={d(300)}>Компилаторът е написан на SDEV. При всяка промяна се компилира два пъти и резултатите се сравняват байт по байт.</p>
+          <p className="ld-p ldrv" style={d(300)}>Компилаторът на SDEV е написан на SDEV. При всяка промяна минава през два етапа и резултатите се сравняват байт по байт.</p>
           <div className="ld-88 ldrv" style={d(500)}><b><Count to={88} delay={2600} /></b><span>автоматични проверки — всички минават</span></div>
         </div>
         <ol className="ld-stages">
@@ -342,48 +417,84 @@ function Compiler() {
   );
 }
 
+// ---- 11 Hardware ------------------------------------------------------------
 function Hardware() {
-  const oce = useRun(ALL_EXAMPLES.find((e) => e.id === 'oce-ball')!.code);
+  const oce = useRun(example('oce-ball'));
   const law = oce?.lines.join('\n').split('\n').find((l) => /vel_z \+= -/.test(l));
   return (
-    <Frame n={12} label="Отвъд екрана" right="хардуер · ML · OCE">
-      <H size={112}><Line i={0}>Хардуер, ML <Ser>и OCE.</Ser></Line></H>
+    <Frame id="hardware" right="платки · невронни мрежи · OCE">
+      <H size={112}><Line i={0}>Отвъд <Ser>екрана.</Ser></Line></H>
       <div className="ld-hw">
-        <div className="ld-card ldrv" style={d(250)}><span className="ld-big-n">30</span><b>Микроконтролери</b><p>Arduino, ESP32, Pico и още. 10 232 библиотеки, симулатор и качване направо от браузъра.</p><div className="ld-led"><i /><code>pin 13 write high</code></div></div>
-        <div className="ld-card ldrv" style={d(400)}><span className="ld-big-n">GPU</span><b>Невронни мрежи</b><p>Библиотека за машинно обучение с автоматично диференциране и ускорение през WebGPU.</p><div className="ld-nn">{Array.from({ length: 12 }, (_, i) => <i key={i} style={d(i * 120)} />)}</div></div>
-        <div className="ld-card ink ldrv" style={d(550)}><span className="ld-big-n lime">64 KB</span><b>Каузален двигател OCE</b><p>Открива закони без обучение — например сам извежда закона за гравитацията от падаща топка.</p><LiveCanvas result={oce} className="small" />{law && <code className="ld-law">{law.replace(/^law \d+ \[confidence \d+\]: /, '')}</code>}</div>
+        <div className="ld-card ldrv" style={d(250)}><span className="ld-big-n"><Count to={30} delay={400} /></span><b>вида платки</b><p>Arduino, ESP32, Pico и още. <strong><Count to={10232} delay={600} group /></strong> библиотеки, симулатор и качване направо от браузъра.</p><div className="ld-boards">{['Uno', 'Nano', 'Mega', 'ESP32', 'ESP8266', 'Pico', 'Pico W', 'Leonardo', '…'].map((b, k) => <span key={b} style={d(700 + k * 90)}>{b}</span>)}</div><div className="ld-led"><i /><code>pin 13 write high</code></div></div>
+        <div className="ld-card ldrv" style={d(400)}><span className="ld-big-n">GPU</span><b>Невронни мрежи</b><p>Машинно обучение с автоматично диференциране и ускорение през WebGPU.</p><div className="ld-nn">{Array.from({ length: 12 }, (_, k) => <i key={k} style={d(k * 120)} />)}</div></div>
+        <div className="ld-card ink ldrv" style={d(550)}><span className="ld-big-n lime">64 KB</span><b>Каузален двигател OCE</b><p>Гледа падаща топка и сам извежда закона — без обучение.</p><LiveCanvas result={oce} className="small" />{law && <code className="ld-law">{law.replace(/^law \d+ \[confidence \d+\]: /, '')}</code>}</div>
       </div>
     </Frame>
   );
 }
 
-function Challenges() {
-  const C = [['Самохостващ се компилатор', 'Двуетапно самокомпилиране до побайтово еднакъв резултат, проверено с 88 теста.'], ['Без външни инструменти', 'Директни програми за Linux и Windows — без C/C++ компилатори и чужди библиотеки.'], ['Защита на кода', 'Работещ код никога не се пренаписва; хардуерните блокове се четат отделно.'], ['Еднакво поведение', 'Агент проверява 209 възможности в браузъра и нативно; тежкото се зарежда при нужда.']];
+// ---- 12 Architecture --------------------------------------------------------
+function Architecture() {
+  const L = [
+    { p: 'web · hardware · ml · oce', t: 'Библиотеки', b: 'какво правиш с езика', c: 'card' },
+    { p: 'IDE · CLI · Desktop · VS Code', t: 'Среда и инструменти', b: 'къде пишеш', c: 'green' },
+    { p: 'dialect/ · agent/', t: 'Диалекти и анализатор', b: 'как те разбира', c: 'lime' },
+    { p: 'lang/ · bin/', t: 'Ядро и компилатори', b: 'как се изпълнява', c: 'ink' },
+  ];
   return (
-    <Frame n={13} label="Сложност и как е решена">
-      <H size={112}><Line i={0}>Четири <Ser>предизвикателства.</Ser></Line></H>
+    <Frame id="architecture" right="четири слоя">
+      <div className="ld-arch">
+        <div>
+          <H size={112}><Line i={0}>Как е</Line><Line i={1}><Ser>подредено.</Ser></Line></H>
+          <div className="ld-bignum ldrv" style={d(300)}><b><Count to={1024} delay={400} group />+</b><span>файла в проекта</span></div>
+          <div className="ld-bignum ldrv" style={d(450)}><b>~<Count to={650} delay={600} /></b><span>от тях — написани на самия SDEV</span></div>
+        </div>
+        <div className="ld-layers">
+          {L.map((m, i) => <div key={m.t} className={`ld-layer m-${m.c} ldrv`} style={d(1100 - i * 220)}><span className="ld-label">{m.p}</span><b>{m.t}</b><small>{m.b}</small></div>)}
+          <p className="ld-layers-note ldrv" style={d(1400)}>↓ всеки слой стъпва на слоевете под него</p>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+// ---- 13 Challenges ----------------------------------------------------------
+function Challenges() {
+  const C: [string, ReactNode][] = [
+    ['Без чужди инструменти', 'Програми за Linux и Windows без C/C++ компилатор и без чужди библиотеки.'],
+    ['Кодът ти е неприкосновен', 'No-Syntax помага, но никога не пренаписва код, който вече работи. Блоковете за платки се четат отделно.'],
+    ['Еднакво навсякъде', <>Агент проверява <b className="ld-inline-n"><Count to={209} delay={900} /></b> възможности — в браузъра и на компютъра.</>],
+    ['Бързо зареждане', 'Тежките части — компилатор, ИИ, симулатор — идват само когато потрябват.'],
+  ];
+  return (
+    <Frame id="challenges" right="и как ги реших">
+      <H size={112}><Line i={0}>Трудното — <Ser>и как го реших.</Ser></Line></H>
       <div className="ld-grid2">{C.map(([a, b], i) => <div key={a} className="ld-ch ldrv" style={d(250 + i * 140)}><span className="ld-big-n">{i + 1}</span><div><b>{a}</b><p>{b}</p></div></div>)}</div>
     </Frame>
   );
 }
 
+// ---- 14 Results -------------------------------------------------------------
 function Results() {
-  const R = [['Работеща екосистема', 'уеб и десктоп IDE, CLI, VS Code'], ['Две пълни книги', 'BG и EN — над 13 600 реда'], ['Сайт на 5 езика', 'светла и тъмна тема, дарения']];
   return (
-    <Frame n={14} label="Резултатът и какво следва">
-      <H size={120}><Line i={0}>Резултат <Ser>и развитие.</Ser></Line></H>
-      <ol className="ld-feat big">
-        {R.map(([a, b], i) => <li key={a} className="ldrv" style={d(250 + i * 140)}><span>{i + 1}</span><b>{a}</b><small>{b}</small></li>)}
-        <li className="ldrv next" style={d(750)}><span>→</span><b>Следва: ARM64</b><small>и нови виртуални сензори</small></li>
-      </ol>
+    <Frame id="results" right="sdev.codes">
+      <H size={120}><Line i={0}>Резултат <Ser>и какво следва.</Ser></Line></H>
+      <div className="ld-res">
+        <div className="ld-res-card ldrv" style={d(250)}><span className="ld-label">публикувано</span><b>sdev.codes</b><small>работи онлайн — отворете го още сега</small></div>
+        <div className="ld-res-card ldrv" style={d(400)}><span className="ld-label">две книги · BG и EN</span><b><Count to={13600} delay={600} group />+</b><small>реда учебно съдържание</small></div>
+        <div className="ld-res-card ldrv" style={d(550)}><span className="ld-label">сайтът</span><b><Count to={5} delay={800} /> езика</b><small>светла и тъмна тема</small></div>
+        <div className="ld-res-card next ldrv" style={d(800)}><span className="ld-label">следва</span><b>ARM64</b><small>процесорите в телефоните — и нови виртуални сензори</small></div>
+      </div>
     </Frame>
   );
 }
 
+// ---- 15 Thanks --------------------------------------------------------------
 function Thanks() {
+  const theme = useContext(ThemeCtx);
   return (
-    <div className="ld-slide tone-lime ld-thanks">
-      <header className="ld-eyebrow"><span className="ld-logo big"><i>S.</i>sdev</span><span className="ld-pill">15 · Край</span></header>
+    <div className={`ld-slide ${theme} tone-lime ld-thanks ld-s-thanks`}>
+      <header className="ld-eyebrow"><Logo big /><span className="ld-pill">{TOTAL} · Край</span></header>
       <div className="ld-thanks-main">
         <div>
           <H size={250}><Line i={0}><Ser>Благодаря!</Ser></Line></H>
@@ -395,10 +506,15 @@ function Thanks() {
   );
 }
 
-const SLIDES = [Cover, Problem, Idea, Pillars, Editions, Numbers, Code, Ide, Dialects, Architecture, Compiler, Hardware, Challenges, Results, Thanks];
+const SLIDES: Record<SlideId, () => ReactNode> = {
+  cover: Cover, problem: Problem, idea: Idea, editions: Editions, languages: Languages, code: Code, dialects: Dialects,
+  ide: Ide, pipeline: Pipeline, compiler: Compiler, hardware: Hardware, architecture: Architecture,
+  challenges: Challenges, results: Results, thanks: Thanks,
+};
 
-/** One Live-deck slide on a 1920×1080 canvas (the caller scales it). */
-export function LiveSlide({ index }: { index: number }) {
-  const S = SLIDES[index] ?? Cover;
-  return <S key={index} />;
+/** One slide of the story on a 1920×1080 canvas (the caller scales it). */
+export function LiveSlide({ index, theme = 'live' }: { index: number; theme?: DeckTheme }) {
+  const id = STORY[index]?.id ?? 'cover';
+  const S = SLIDES[id];
+  return <ThemeCtx.Provider value={theme}><S key={`${theme}-${index}`} /></ThemeCtx.Provider>;
 }

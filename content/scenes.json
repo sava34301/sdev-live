@@ -1,646 +1,467 @@
 {
- "_comment": "Phone scenes, one list of cards per slide. Edit freely — no code changes needed. Card types: text, image, gallery, video, codeCompare, code, link, facts, expandable, experience, selfhost, led, playground (examples: ids from experiences/playground/examples.ts), languages, editions, rosetta, targets, learn, guessLang, challenges. Quiz questions are in quiz.json. Any text can be a string or { \"bg\": \"…\", \"en\": \"…\" }. Code must be real SDEV that runs on sdev.codes.",
- "cover": [
-  {
-   "type": "text",
-   "title": {
-    "bg": "Добре дошли!",
-    "en": "Welcome!"
-   },
-   "body": {
-    "bg": "Това е твоят личен втори екран. Докато Сава говори, тук ще се появяват кратки материали към всеки слайд — код, снимки и обяснения. Не е нужно да правиш нищо: телефонът следи презентацията сам.\n\nНа няколко слайда ще можеш да пробваш езика сам — тук, на телефона.",
-    "en": "This is your personal second screen. While Sava talks, short extras for every slide appear here — code, pictures and explanations. You don't need to do anything: the phone follows the presentation by itself.\n\nOn a few slides you'll be able to try the language yourself — right here on your phone."
-   }
-  },
-  {
-   "type": "text",
-   "title": {
-    "bg": "Какво е SDEV?",
-    "en": "What is SDEV?"
-   },
-   "body": {
-    "bg": "Език за програмиране, който разбира и български. Пишеш „изкова“, „кажи“, „цикъл“ — или forge, speak, cycle — и програмата работи.",
-    "en": "A programming language that also understands Bulgarian. You write „изкова“, „кажи“, „цикъл“ — or forge, speak, cycle — and the program runs."
-   }
-  }
- ],
- "problem": [
-  {
-   "type": "text",
-   "title": {
-    "bg": "Едно „Здравей“, пет езика",
-    "en": "One “Hello”, five languages"
-   },
-   "body": {
-    "bg": "Сайтът иска HTML и CSS, логиката — JavaScript, платките — C++, данните — Python. Ето едно и също „Здравей“ навсякъде:",
-    "en": "A website needs HTML and CSS, the logic needs JavaScript, boards need C++, data needs Python. Here is the same “Hello” in each:"
-   }
-  },
-  {
-   "type": "codeCompare",
-   "items": [
+  "_comment": "Phone scenes, one list of cards per slide. Each scene adds something the slide does not show (the full code, a demo to try, the why) — it never repeats the slide. Edit freely — no code changes needed. Card types: text, image, gallery, video, codeCompare, code, link, facts, expandable, experience, selfhost, led, playground (examples: ids from experiences/playground/examples.ts), languages, editions, rosetta, targets, learn, guessLang, challenges. Quiz questions are in quiz.json. Any text can be a string or { \"bg\": \"…\", \"en\": \"…\" }. Code must be real SDEV that runs on sdev.codes.",
+  "cover": [
     {
-     "lang": "HTML",
-     "code": "<p>Здравей</p>"
+      "type": "text",
+      "title": {
+        "bg": "Добре дошли!",
+        "en": "Welcome!"
+      },
+      "body": {
+        "bg": "Това е твоят личен втори екран. Докато Сава говори, тук ще се появяват кратки материали към всеки слайд — код, снимки и обяснения. Не е нужно да правиш нищо: телефонът следи презентацията сам.\n\nНа няколко слайда ще можеш да пробваш езика сам — тук, на телефона.",
+        "en": "This is your personal second screen. While Sava talks, short extras for every slide appear here — code, pictures and explanations. You don't need to do anything: the phone follows the presentation by itself.\n\nOn a few slides you'll be able to try the language yourself — right here on your phone."
+      }
     },
     {
-     "lang": "JavaScript",
-     "code": "console.log(\"Здравей\");"
-    },
-    {
-     "lang": "C++",
-     "code": "#include <iostream>\n\nint main() {\n  std::cout << \"Здравей\";\n}"
-    },
-    {
-     "lang": "Python",
-     "code": "print(\"Здравей\")"
-    },
-    {
-     "lang": "SDEV",
-     "code": "speak(\"Здравей\")"
+      "type": "text",
+      "title": {
+        "bg": "Какво ще пробваш днес",
+        "en": "What you'll try today"
+      },
+      "body": {
+        "bg": "1. Пясъчник — пишеш и пускаш истински SDEV на телефона.\n2. Свой диалект — преименуваш ключовите думи и програмираш на тях.\n3. Пътешествие през компилатора — виждаш как един твой ред става резултат.\n\nТе се отключват по време на презентацията. Накрая те чака и сертификат.",
+        "en": "1. A sandbox — write and run real SDEV on your phone.\n2. Your own dialect — rename the keywords and program in them.\n3. A journey through the compiler — watch one line of yours become a result.\n\nThey unlock during the talk. A certificate waits at the end."
+      }
     }
-   ]
-  },
-  {
-   "type": "text",
-   "title": "Scratch",
-   "body": {
-    "bg": "Помага в началото, но бързо удря таван и не води до истински проекти.",
-    "en": "It helps at the start, but quickly hits a ceiling and doesn't lead to real projects."
-   }
-  }
- ],
- "idea": [
-  {
-   "type": "text",
-   "title": {
-    "bg": "Един език за четири области",
-    "en": "One language, four areas"
-   },
-   "body": {
-    "bg": "Сайтове, игри, данни и платки — с една и съща среда и един и същ език. Ето по един кратък пример.",
-    "en": "Websites, games, data and boards — one environment, one language. Here is a short example of each."
-   }
-  },
-  {
-   "type": "playground",
-   "title": {
-    "bg": "Пусни го на телефона си",
-    "en": "Run it on your phone"
-   },
-   "examples": [
-    "canvas",
-    "pipe",
-    "oce-ball"
-   ]
-  },
-  {
-   "type": "expandable",
-   "title": {
-    "bg": "Сайтове — страници и приложения",
-    "en": "Websites — pages and apps"
-   },
-   "body": {
-    "bg": "Страница, направена изцяло със SDEV (пример от документацията на SDEV, Prism v2):",
-    "en": "A page built entirely in SDEV (example from the SDEV docs, Prism v2):"
-   },
-   "code": "#!sdev v2\nset _ to page(\"Hello Web\")\nset _ to theme(\"sdev-dark\")\nset _ to markdown(\"## Features\\n- **Self-hosted**\\n- Zero external bundler\")\nset html to endpage()\nsay html"
-  },
-  {
-   "type": "expandable",
-   "title": {
-    "bg": "Игри — 2D графика и карти",
-    "en": "Games — 2D graphics and maps"
-   },
-   "body": {
-    "bg": "Костенурка рисува спирала на 2D платно (graphics.sdev):",
-    "en": "A turtle draws a spiral on a 2D canvas (graphics.sdev):"
-   },
-   "code": "canvas(4000, 4000)\nclear(\"#0d0d15\")\nturtle()\n\nforge i be 0\ncycle i < 200 ::\n  pencolor(hue(i * 10))\n  penwidth(1 + i * 0.02)\n  forward(i * 0.7)\n  right(29)\n  i be i + 0.01\n;;"
-  },
-  {
-   "type": "expandable",
-   "title": {
-    "bg": "Данни — машинно обучение",
-    "en": "Data — machine learning"
-   },
-   "body": {
-    "bg": "Списъци и функции от по-висок ред — филтрираш и преобразуваш данни на един ред:",
-    "en": "Lists and higher-order functions — filter and transform data in one line:"
-   },
-   "code": "forge nums be [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nforge evens be sift(nums, x -> x % 2 equals 0)\nforge doubled be each(evens, x -> x * 2)\nspeak(\"Doubled evens:\", doubled)",
-   "runnable": true
-  },
-  {
-   "type": "expandable",
-   "title": {
-    "bg": "Платки — Arduino, ESP32, Pico",
-    "en": "Boards — Arduino, ESP32, Pico"
-   },
-   "body": {
-    "bg": "Класическото „мигащо светодиодче“ за Arduino Uno, написано на SDEV (blink.sdev):",
-    "en": "The classic blinking LED for Arduino Uno, written in SDEV (blink.sdev):"
-   },
-   "code": "board \"uno\" {\n  conjure setup() {\n    pin 13 be output\n  }\n\n  conjure loop() {\n    pin 13 write high\n    wait 500\n    pin 13 write low\n    wait 500\n  }\n}"
-  }
- ],
- "pillars": [
-  {
-   "type": "expandable",
-   "title": {
-    "bg": "01 · Достъпно начало",
-    "en": "01 · An easy start"
-   },
-   "body": {
-    "bg": "Новите проекти започват с ясния стандарт на двете версии на SDEV: V1 „Classical“ и V2 „Prism“. Можеш да пишеш на 26 говорими езика (вкл. български: изкова, кажи, цикъл, обмисли), да си създадеш собствен синтаксис чрез личните диалекти или да пишеш свободно с помощта на безплатен слой на ИИ в браузъра.",
-    "en": "New projects start with the clear standard of SDEV's two versions: V1 “Classical” and V2 “Prism”. You can write in 26 spoken languages (including Bulgarian: изкова, кажи, цикъл, обмисли), create your own syntax with personal dialects, or write freely with a free AI layer in the browser."
-   }
-  },
-  {
-   "type": "expandable",
-   "title": {
-    "bg": "02 · Един език за всичко",
-    "en": "02 · One language for everything"
-   },
-   "body": {
-    "bg": "Една и съща среда поддържа уеб страници, прозоречни и графични приложения, интерактивни карти, виртуална класна стая в реално време и симулация плюс директно програмиране на 30 вида микроконтролери.",
-    "en": "The same environment supports web pages, windowed and graphical apps, interactive maps, a real-time virtual classroom, and simulation plus direct programming of 30 kinds of microcontrollers."
-   }
-  },
-  {
-   "type": "expandable",
-   "title": {
-    "bg": "03 · Инженерна мощ",
-    "en": "03 · Engineering power"
-   },
-   "body": {
-    "bg": "Когато проектът нарасне, същият код се компилира от самохостващ се компилатор (написан изцяло на SDEV) до бърз WebAssembly в браузъра или до самостоятелни програми за Linux и Windows (.exe).",
-    "en": "When a project grows, the same code is compiled by a self-hosting compiler (written entirely in SDEV) to fast WebAssembly in the browser or to standalone programs for Linux and Windows (.exe)."
-   }
-  }
- ],
- "editions": [
-  {
-   "type": "text",
-   "title": {
-    "bg": "Същата идея, три стила",
-    "en": "Same idea, three styles"
-   },
-   "body": {
-    "bg": "Няколко начина на писане, но един компилатор отдолу.",
-    "en": "Several ways of writing, one compiler underneath."
-   }
-  },
-  {
-   "type": "editions"
-  },
-  {
-   "type": "codeCompare",
-   "items": [
+  ],
+  "problem": [
     {
-     "lang": "Prism v2",
-     "code": "#!sdev v2\nto greet with name\n  return \"Hi, \" + name\nend\nsay greet(\"Ana\")"
+      "type": "text",
+      "title": {
+        "bg": "Защо таванът е проблем?",
+        "en": "Why is the ceiling a problem?"
+      },
+      "body": {
+        "bg": "Scratch учи на логика с блокчета. Но когато поискаш сайт, игра или платка, трябва да започнеш отначало — с нов език, нов синтаксис и нови инструменти. Мостът между „играя си“ и „правя истински проект“ липсва.",
+        "en": "Scratch teaches logic with blocks. But when you want a website, a game or a board, you start over — a new language, new syntax, new tools. The bridge from “playing” to “building a real project” is missing."
+      }
     },
     {
-     "lang": "No-Syntax",
-     "code": "output Hello\nname1 will be Twenty\nterminal name1",
-     "note": {
-      "bg": "SDEV разбира това като: say \"Hello\" · set name1 to 20 · say name1",
-      "en": "SDEV reads this as: say \"Hello\" · set name1 to 20 · say name1"
-     }
-    },
-    {
-     "lang": "Диалект · БГ",
-     "code": "извикай поздрав(име) ::\n  върни \"Hi, \" + име\n;;\nкажи(поздрав(\"Ana\"))"
+      "type": "codeCompare",
+      "items": [
+        {
+          "lang": "Python",
+          "code": "for n in range(1, 4):\n    print(n * 2)"
+        },
+        {
+          "lang": "JavaScript",
+          "code": "for (let n = 1; n <= 3; n++) {\n  console.log(n * 2);\n}"
+        },
+        {
+          "lang": "C++",
+          "code": "#include <iostream>\nint main() {\n  for (int n = 1; n <= 3; n++)\n    std::cout << n * 2 << \"\\n\";\n}"
+        },
+        {
+          "lang": "SDEV",
+          "code": "изкова n бъде 1\nцикъл n <= 3 ::\n  кажи(n * 2)\n  n бъде n + 1\n;;",
+          "note": {
+            "bg": "Същата задача — „удвои 1, 2, 3“. Кое се чете най-лесно?",
+            "en": "The same task — “double 1, 2, 3”. Which one reads most easily?"
+          }
+        }
+      ]
     }
-   ]
-  },
-  {
-   "type": "rosetta"
-  },
-  {
-   "type": "playground",
-   "title": {
-    "bg": "Всяко издание — истинско",
-    "en": "Every edition is real"
-   },
-   "examples": [
-    "slide5-v2",
-    "no-syntax",
-    "compact-ai",
-    "prism-v2"
-   ]
-  },
-  {
-   "type": "text",
-   "title": {
-    "bg": "Работещ код никога не се пренаписва",
-    "en": "Working code is never rewritten"
-   },
-   "body": {
-    "bg": "No-Syntax анализаторът превръща свободен текст в код, но не пипа код, който вече е валиден. Диалектите се превеждат към Prism v2 по точни правила — без ИИ.",
-    "en": "The No-Syntax analyser turns free text into code, but never touches code that is already valid. Dialects translate to Prism v2 by exact rules — no AI."
-   }
-  }
- ],
- "numbers": [
-  {
-   "type": "facts",
-   "items": [
+  ],
+  "idea": [
     {
-     "value": "26",
-     "label": {
-      "bg": "говорими езика за ключовите думи — вкл. български: изкова, кажи, цикъл, обмисли",
-      "en": "spoken languages for the keywords — including Bulgarian: изкова, кажи, цикъл, обмисли"
-     }
+      "type": "text",
+      "title": {
+        "bg": "Кодът зад слайда",
+        "en": "The code behind the slide"
+      },
+      "body": {
+        "bg": "Картите със „на живо“ на екрана показват само резултата. Тук е целият код зад тях — отвори всеки пример, промени го и го пусни.",
+        "en": "The “live” cards on the screen only show the result. Here is the full code behind them — open any example, change it and run it."
+      }
     },
     {
-     "value": "881",
-     "label": {
-      "bg": "функции в справочника на средата, с проверка на грешки в редактора",
-      "en": "functions in the environment's reference, with error checking in the editor"
-     }
+      "type": "playground",
+      "title": {
+        "bg": "Игри, данни, платки — целите програми",
+        "en": "Games, data, boards — the full programs"
+      },
+      "examples": [
+        "canvas",
+        "pipe",
+        "blink"
+      ]
     },
     {
-     "value": "30",
-     "label": {
-      "bg": "вида микроконтролери — Arduino, ESP32, Pico — със симулатор и качване от браузъра",
-      "en": "kinds of microcontrollers — Arduino, ESP32, Pico — with a simulator and upload from the browser"
-     }
-    },
-    {
-     "value": "10 232",
-     "label": {
-      "bg": "библиотеки в каталога за хардуер",
-      "en": "libraries in the hardware catalogue"
-     }
-    },
-    {
-     "value": "1 024+",
-     "label": {
-      "bg": "файла в проекта, около 650 от тях — написани на самия SDEV",
-      "en": "files in the project, about 650 of them written in SDEV itself"
-     }
-    },
-    {
-     "value": "88",
-     "label": {
-      "bg": "автоматични теста на компилатора — двуетапно самокомпилиране до побайтово еднакъв резултат",
-      "en": "automated compiler tests — two-stage self-compilation to a byte-identical result"
-     }
+      "type": "expandable",
+      "title": {
+        "bg": "Сайтове — страници и приложения",
+        "en": "Websites — pages and apps"
+      },
+      "body": {
+        "bg": "Страница, направена изцяло със SDEV (пример от документацията на SDEV, Prism v2):",
+        "en": "A page built entirely in SDEV (example from the SDEV docs, Prism v2):"
+      },
+      "code": "#!sdev v2\nset _ to page(\"Hello Web\")\nset _ to theme(\"sdev-dark\")\nset _ to markdown(\"## Features\\n- **Self-hosted**\\n- Zero external bundler\")\nset html to endpage()\nsay html"
     }
-   ]
-  }
- ],
- "code": [
-  {
-   "type": "text",
-   "title": {
-    "bg": "Ключовите думи",
-    "en": "The keywords"
-   },
-   "body": {
-    "bg": "conjure / извикай — дефинира функция · yield / върни — връща резултат · forge / изкова — създава променлива · iterate … through — обхожда списък · cycle / цикъл — повтаря · speak / кажи — извежда текст.",
-    "en": "conjure / извикай — defines a function · yield / върни — returns a result · forge / изкова — creates a variable · iterate … through — goes through a list · cycle / цикъл — repeats · speak / кажи — prints text."
-   }
-  },
-  {
-   "type": "code",
-   "title": "main.sdev",
-   "code": "conjure greet(who) ::\n  yield \"Hello, \" + who + \"!\"\n;;\nforge team be [\"Ada\", \"Linus\"]\niterate name through team ::\n  speak(greet(name))\n;;"
-  },
-  {
-   "type": "code",
-   "title": "hello-bulgarian.sdev",
-   "code": "извикай scale(x) ::\n  върни x * 2\n;;\nизкова n бъде 1\nцикъл n <= 3 ::\n  кажи(\"Step \" + n + \" → \" + scale(n))\n  n бъде n + 1\n;;"
-  },
-  {
-   "type": "experience",
-   "experience": "sandbox"
-  },
-  {
-   "type": "challenges"
-  }
- ],
- "ide": [
-  {
-   "type": "image",
-   "src": "/media/ide.png",
-   "alt": {
-    "bg": "Редакторът на SDEV в браузъра с примерен код",
-    "en": "The SDEV editor in the browser with sample code"
-   }
-  },
-  {
-   "type": "facts",
-   "items": [
+  ],
+  "editions": [
     {
-     "value": "1",
-     "label": {
-      "bg": "Time-Travel дебъгер — връща програмата стъпка по стъпка назад във времето",
-      "en": "Time-Travel debugger — steps the program back in time"
-     }
+      "type": "editions"
     },
     {
-     "value": "2",
-     "label": {
-      "bg": "Класна стая на живо — учител и ученици в реално време",
-      "en": "Live classroom — teacher and students in real time"
-     }
+      "type": "rosetta"
     },
     {
-     "value": "3",
-     "label": {
-      "bg": "Тетрадки и Live Scratchpad — код, смесен с обяснения",
-      "en": "Notebooks and Live Scratchpad — code mixed with explanations"
-     }
+      "type": "expandable",
+      "title": {
+        "bg": "Как No-Syntax прочете „output Hello“?",
+        "en": "How did No-Syntax read “output Hello”?"
+      },
+      "body": {
+        "bg": "„output“ стана say, „will be Twenty“ — set … to 20, „terminal“ — пак say. Анализаторът (understander.sdev) работи локално и показва всяка промяна. Код, който вече е валиден, не пипа.",
+        "en": "“output” became say, “will be Twenty” — set … to 20, “terminal” — say again. The analyser (understander.sdev) runs locally and shows every change. Code that is already valid is left alone."
+      }
     },
     {
-     "value": "4",
-     "label": {
-      "bg": "881 функции — справочник и проверка на грешки",
-      "en": "881 functions — reference and error checking"
-     }
-    },
-    {
-     "value": "5",
-     "label": {
-      "bg": "Desktop, CLI, VS Code — и извън браузъра",
-      "en": "Desktop, CLI, VS Code — outside the browser too"
-     }
+      "type": "playground",
+      "title": {
+        "bg": "По-големи програми — и sdev:ai",
+        "en": "Bigger programs — and sdev:ai"
+      },
+      "examples": [
+        "compact-ai",
+        "prism-v2",
+        "v2-factorial"
+      ]
     }
-   ]
-  },
-  {
-   "type": "gallery",
-   "images": [
+  ],
+  "languages": [
     {
-     "src": "/media/ide.png",
-     "alt": {
-      "bg": "Уеб среда за разработка (IDE)",
-      "en": "Web IDE"
-     }
+      "type": "languages"
     },
     {
-     "src": "/media/dialect-studio.png",
-     "alt": {
-      "bg": "Dialect Studio и български думи",
-      "en": "Dialect Studio and Bulgarian words"
-     }
+      "type": "guessLang"
     },
     {
-     "src": "/media/docs-reader.png",
-     "alt": {
-      "bg": "Четец на документацията",
-      "en": "Documentation reader"
-     }
+      "type": "expandable",
+      "title": {
+        "bg": "Как работи преводът?",
+        "en": "How does the translation work?"
+      },
+      "body": {
+        "bg": "Всеки език има таблица: „изкова“ → forge, „кажи“ → speak, „цикъл“ → cycle. Текстът в кавички и имената, които ти си измислил, не се превеждат — само ключовите думи. Затова програмата дава един и същ резултат на всеки език.",
+        "en": "Every language has a table: “изкова” → forge, “кажи” → speak, “цикъл” → cycle. Quoted text and the names you made up are never translated — only the keywords. That's why the program gives the same result in every language."
+      }
+    },
+    {
+      "type": "playground",
+      "title": {
+        "bg": "Пробвай на български",
+        "en": "Try it in Bulgarian"
+      },
+      "examples": [
+        "fizzbuzz-bg",
+        "bg-v2"
+      ]
     }
-   ]
-  }
- ],
- "dialects": [
-  {
-   "type": "text",
-   "title": {
-    "bg": "Всяка дума може да се преименува",
-    "en": "Every word can be renamed"
-   },
-   "body": {
-    "bg": "26 езика са вградени, а Dialect Studio позволява да направиш свой — ключови думи, блокове, оператори. Всеки диалект се превежда към Prism v2 по точни правила, без ИИ.",
-    "en": "26 languages are built in, and Dialect Studio lets you make your own — keywords, blocks, operators. Every dialect translates to Prism v2 by exact rules, without AI."
-   }
-  },
-  {
-   "type": "languages"
-  },
-  {
-   "type": "guessLang"
-  },
-  {
-   "type": "codeCompare",
-   "items": [
+  ],
+  "code": [
     {
-     "lang": "English",
-     "code": "forge n be 1\ncycle n <= 3 ::\n  speak(n)\n  n be n + 1\n;;"
+      "type": "experience",
+      "experience": "sandbox"
     },
     {
-     "lang": "Български",
-     "code": "изкова n бъде 1\nцикъл n <= 3 ::\n  кажи(n)\n  n бъде n + 1\n;;"
+      "type": "playground",
+      "title": {
+        "bg": "Промени спиралата",
+        "en": "Change the spiral"
+      },
+      "examples": [
+        "spiral"
+      ]
+    },
+    {
+      "type": "text",
+      "title": {
+        "bg": "Четири промени за пробване",
+        "en": "Four changes to try"
+      },
+      "body": {
+        "bg": "• right(29) → right(91): спиралата става квадратна.\n• i < 200 → i < 60: по-малко завои.\n• hue(i * 10) → hue(i * 2): по-плавна дъга.\n• forward(i * 0.7) → forward(i * 1.5): по-голяма.",
+        "en": "• right(29) → right(91): the spiral turns square.\n• i < 200 → i < 60: fewer turns.\n• hue(i * 10) → hue(i * 2): a smoother rainbow.\n• forward(i * 0.7) → forward(i * 1.5): bigger."
+      }
+    },
+    {
+      "type": "challenges"
     }
-   ]
-  },
-  {
-   "type": "image",
-   "src": "/media/dialect-studio.png",
-   "alt": {
-    "bg": "Dialect Studio: карта с 26 езика и таблица с българските ключови думи",
-    "en": "Dialect Studio: a map of 26 languages and a table of Bulgarian keywords"
-   }
-  },
-  {
-   "type": "experience",
-   "experience": "dialectStudio"
-  }
- ],
- "architecture": [
-  {
-   "type": "experience",
-   "experience": "compilerJourney"
-  },
-  {
-   "type": "text",
-   "title": {
-    "bg": "Четири модула",
-    "en": "Four modules"
-   },
-   "body": {
-    "bg": "Езиково ядро и компилатори (lang/ · bin/) · Диалекти и анализатор (dialect/ · agent/) · Среда и инструменти (IDE · CLI · Desktop · VS Code) · Уеб, хардуер, ML и OCE.",
-    "en": "Language core and compilers (lang/ · bin/) · Dialects and analyser (dialect/ · agent/) · Environment and tools (IDE · CLI · Desktop · VS Code) · Web, hardware, ML and OCE."
-   }
-  }
- ],
- "compiler": [
-  {
-   "type": "selfhost"
-  },
-  {
-   "type": "expandable",
-   "title": {
-    "bg": "Защо два пъти?",
-    "en": "Why twice?"
-   },
-   "body": {
-    "bg": "Компилаторът е написан на SDEV. Компилираме го веднъж (stage1), после новият компилатор компилира себе си още веднъж (stage2). Ако двата резултата са еднакви байт по байт, значи компилаторът превежда себе си точно — проверено с 88 автоматични теста.",
-    "en": "The compiler is written in SDEV. We compile it once (stage1), then the new compiler compiles itself again (stage2). If the two results are identical byte for byte, the compiler translates itself exactly — checked by 88 automated tests."
-   }
-  },
-  {
-   "type": "text",
-   "title": {
-    "bg": "Без външни инструменти",
-    "en": "No outside tools"
-   },
-   "body": {
-    "bg": "Изходът е WebAssembly или директно изпълними файлове за Linux и Windows (.exe) и WASI 0.2 — без C/C++ компилатор.",
-    "en": "The output is WebAssembly, or standalone executables for Linux and Windows (.exe) and WASI 0.2 — without a C/C++ compiler."
-   }
-  },
-  {
-   "type": "targets"
-  }
- ],
- "hardware": [
-  {
-   "type": "led"
-  },
-  {
-   "type": "playground",
-   "title": {
-    "bg": "От SDEV до Arduino C++",
-    "en": "From SDEV to Arduino C++"
-   },
-   "examples": [
-    "blink",
-    "oce-ball"
-   ]
-  },
-  {
-   "type": "facts",
-   "items": [
+  ],
+  "dialects": [
     {
-     "value": "30",
-     "label": {
-      "bg": "микроконтролера — Arduino, ESP32, Pico и още; 10 232 библиотеки, симулатор и качване направо от браузъра",
-      "en": "microcontrollers — Arduino, ESP32, Pico and more; 10,232 libraries, a simulator and upload straight from the browser"
-     }
+      "type": "experience",
+      "experience": "dialectStudio"
     },
     {
-     "value": "GPU",
-     "label": {
-      "bg": "невронни мрежи — библиотека за машинно обучение с автоматично диференциране и ускорение през WebGPU",
-      "en": "neural networks — a machine-learning library with automatic differentiation and WebGPU acceleration"
-     }
+      "type": "expandable",
+      "title": {
+        "bg": "Какво може да се преименува?",
+        "en": "What can be renamed?"
+      },
+      "body": {
+        "bg": "В Dialect Studio на sdev.codes — всички ключови думи, началото и краят на блоковете (:: и ;;) и операторите. Тук на телефона пробваш седемте най-важни думи. Диалектът се записва като файл с ред #!dialect в началото и може да се сподели.",
+        "en": "In Dialect Studio on sdev.codes — every keyword, the block start and end (:: and ;;) and the operators. Here on the phone you try the seven most important words. A dialect is saved as a file starting with #!dialect and can be shared."
+      }
     },
     {
-     "value": "64 KB",
-     "label": {
-      "bg": "Каузален двигател OCE — открива закони без обучение, например сам извежда закона за гравитацията от падаща топка",
-      "en": "Causal engine OCE — finds laws without training, e.g. derives the law of gravity from a falling ball by itself"
-     }
+      "type": "expandable",
+      "title": {
+        "bg": "Защо без изкуствен интелект?",
+        "en": "Why no AI?"
+      },
+      "body": {
+        "bg": "Защото програмата трябва да прави едно и също всеки път. ИИ може да „предположи“ различно; таблицата — никога. Всяка твоя дума има точно едно значение.",
+        "en": "Because a program must do the same thing every time. An AI might “guess” differently; a table never does. Every word of yours has exactly one meaning."
+      }
+    },
+    {
+      "type": "image",
+      "src": "/media/dialect-studio.png",
+      "alt": {
+        "bg": "Dialect Studio на sdev.codes",
+        "en": "Dialect Studio on sdev.codes"
+      },
+      "caption": {
+        "bg": "Истинското Dialect Studio на sdev.codes.",
+        "en": "The real Dialect Studio on sdev.codes."
+      }
     }
-   ]
-  }
- ],
- "challenges": [
-  {
-   "type": "expandable",
-   "title": {
-    "bg": "1 · Самохостващ се компилатор",
-    "en": "1 · A self-hosting compiler"
-   },
-   "body": {
-    "bg": "За да е сигурно, че компилаторът работи без грешка, повторното му компилиране със самия него е настроено на два етапа, докато не започне да дава побайтово напълно еднакъв резултат (88 автоматични теста).",
-    "en": "To be sure the compiler has no bugs, recompiling it with itself runs in two stages until it produces a byte-for-byte identical result (88 automated tests)."
-   }
-  },
-  {
-   "type": "expandable",
-   "title": {
-    "bg": "2 · Без външни инструменти",
-    "en": "2 · No outside tools"
-   },
-   "body": {
-    "bg": "Езикът генерира директно изпълними файлове за Linux и Windows (.exe), така че не трябва да инсталираш C/C++ компилатори или чужди библиотеки.",
-    "en": "The language generates executables for Linux and Windows (.exe) directly, so you don't need to install C/C++ compilers or third-party libraries."
-   }
-  },
-  {
-   "type": "expandable",
-   "title": {
-    "bg": "3 · Защита на кода",
-    "en": "3 · Protecting your code"
-   },
-   "body": {
-    "bg": "Кодовият анализатор никога не променя вече валиден код, хардуерните блокове за платки се обработват отделно, а личните диалекти се превеждат по точни правила без участие на ИИ.",
-    "en": "The code analyser never changes code that is already valid, hardware blocks for boards are handled separately, and personal dialects translate by exact rules without AI."
-   }
-  },
-  {
-   "type": "expandable",
-   "title": {
-    "bg": "4 · Еднакво поведение",
-    "en": "4 · Same behaviour everywhere"
-   },
-   "body": {
-    "bg": "Автоматичен агент проверява дали 209 езикови възможности работят еднакво в браузъра и в нативния код, а тежките инструменти в уеб редактора се зареждат едва когато ги отвориш.",
-    "en": "An automated agent checks that 209 language features behave the same in the browser and in native code, and the heavy tools in the web editor load only when you open them."
-   }
-  }
- ],
- "results": [
-  {
-   "type": "link",
-   "title": {
-    "bg": "Пробвай SDEV",
-    "en": "Try SDEV"
-   },
-   "body": {
-    "bg": "sdev.codes — в браузъра, без инсталация",
-    "en": "sdev.codes — in the browser, no install"
-   },
-   "url": "https://sdev.codes"
-  },
-  {
-   "type": "facts",
-   "items": [
+  ],
+  "ide": [
     {
-     "value": "1",
-     "label": {
-      "bg": "Работеща екосистема — уеб и десктоп IDE, CLI, VS Code",
-      "en": "A working ecosystem — web and desktop IDE, CLI, VS Code"
-     }
+      "type": "timeTravel"
     },
     {
-     "value": "2",
-     "label": {
-      "bg": "Две пълни книги — BG и EN, над 13 600 реда",
-      "en": "Two complete books — BG and EN, over 13,600 lines"
-     }
+      "type": "expandable",
+      "title": {
+        "bg": "Как работи Time-Travel?",
+        "en": "How does Time-Travel work?"
+      },
+      "body": {
+        "bg": "Докато програмата върви, средата записва всяка стъпка — кой ред, кои променливи, какво е изведено. После можеш да местиш плъзгача назад и напред и да видиш точно къде нещо се е объркало. Пробвай го горе.",
+        "en": "While the program runs, the environment records every step — which line, which variables, what was printed. Then you can drag a slider back and forth and see exactly where something went wrong. Try it above."
+      }
     },
     {
-     "value": "3",
-     "label": {
-      "bg": "Сайт на 5 езика — светла и тъмна тема, дарения",
-      "en": "A site in 5 languages — light and dark theme, donations"
-     }
-    },
-    {
-     "value": "→",
-     "label": {
-      "bg": "Следва: ARM64 и нови виртуални сензори",
-      "en": "Next: ARM64 and new virtual sensors"
-     }
+      "type": "expandable",
+      "title": {
+        "bg": "Класна стая на живо",
+        "en": "Live classroom"
+      },
+      "body": {
+        "bg": "Учител и ученици работят в една обща стая в реално време — промените на всички се сливат автоматично, като в споделен документ. Става и за програмиране по двойки.",
+        "en": "Teacher and students work in one shared room in real time — everyone's changes merge automatically, like in a shared document. It also works for pair programming."
+      }
     }
-   ]
-  },
-  {
-   "type": "learn"
-  }
- ],
- "thanks": [
-  {
-   "type": "text",
-   "title": {
-    "bg": "Благодаря!",
-    "en": "Thank you!"
-   },
-   "body": {
-    "bg": "Въпроси? Можеш да пробваш SDEV веднага на sdev.codes — в браузъра, без инсталация.",
-    "en": "Questions? You can try SDEV right now at sdev.codes — in the browser, no install."
-   }
-  },
-  {
-   "type": "learn"
-  }
- ]
+  ],
+  "pipeline": [
+    {
+      "type": "experience",
+      "experience": "compilerJourney"
+    },
+    {
+      "type": "expandable",
+      "title": {
+        "bg": "Защо * се смята преди +?",
+        "en": "Why is * done before +?"
+      },
+      "body": {
+        "bg": "Парсерът знае, че умножението „свързва по-силно“. Затова 3 * 4 влиза по-дълбоко в дървото. Машината смята отдолу нагоре: първо 3 * 4 = 12, после 2 + 12 = 14.",
+        "en": "The parser knows that multiplication “binds tighter”. So 3 * 4 goes deeper in the tree. The machine works bottom-up: first 3 * 4 = 12, then 2 + 12 = 14."
+      }
+    },
+    {
+      "type": "expandable",
+      "title": {
+        "bg": "Какво е стек?",
+        "en": "What is a stack?"
+      },
+      "body": {
+        "bg": "Купчина като чинии: слагаш отгоре (PUSH), вземаш отгоре. MUL взема двете горни числа, умножава ги и слага резултата обратно. Така работят много виртуални машини — и WebAssembly.",
+        "en": "A pile like plates: you put on top (PUSH) and take from the top. MUL takes the top two numbers, multiplies them and puts the result back. Many virtual machines work like this — WebAssembly too."
+      }
+    }
+  ],
+  "compiler": [
+    {
+      "type": "selfhost"
+    },
+    {
+      "type": "expandable",
+      "title": {
+        "bg": "Защо два пъти?",
+        "en": "Why twice?"
+      },
+      "body": {
+        "bg": "Първият компилатор (stage1) е направен от семенната машина. Ако той е верен, когато компилира себе си (stage2), трябва да получи точно същото. Ако има дори един различен байт, някъде има грешка — и проверката я хваща.",
+        "en": "The first compiler (stage1) is built by the seed machine. If it is correct, compiling itself (stage2) must give exactly the same. If even one byte differs, there is a bug somewhere — and the check catches it."
+      }
+    },
+    {
+      "type": "targets"
+    }
+  ],
+  "hardware": [
+    {
+      "type": "led"
+    },
+    {
+      "type": "playground",
+      "title": {
+        "bg": "Платката и топката — целият код",
+        "en": "The board and the ball — the full code"
+      },
+      "examples": [
+        "blink",
+        "oce-ball"
+      ]
+    },
+    {
+      "type": "expandable",
+      "title": {
+        "bg": "Как OCE „открива“ закон?",
+        "en": "How does OCE “discover” a law?"
+      },
+      "body": {
+        "bg": "Програмата не знае формулата за гравитацията. OCE гледа как се променят височината и скоростта стъпка по стъпка и търси най-простото правило, което ги обяснява. Накрая сам записва: скоростта намалява с едно и също число всяка стъпка — това е гравитацията.",
+        "en": "The program doesn't know the gravity formula. OCE watches how height and speed change step by step and looks for the simplest rule that explains them. In the end it writes by itself: the speed drops by the same amount every step — that's gravity."
+      }
+    }
+  ],
+  "architecture": [
+    {
+      "type": "expandable",
+      "title": {
+        "bg": "Ядро и компилатори",
+        "en": "Core and compilers"
+      },
+      "body": {
+        "bg": "lexer, parser, интерпретатор, байткод VM, самохостващият се компилатор и генераторите за WebAssembly, Linux и Windows.",
+        "en": "The lexer, parser, interpreter, bytecode VM, the self-hosting compiler and the generators for WebAssembly, Linux and Windows."
+      }
+    },
+    {
+      "type": "expandable",
+      "title": {
+        "bg": "Диалекти и анализатор",
+        "en": "Dialects and analyser"
+      },
+      "body": {
+        "bg": "Таблиците за 26-те езика, Dialect Studio и understander.sdev — частта, която чете No-Syntax.",
+        "en": "The tables for the 26 languages, Dialect Studio and understander.sdev — the part that reads No-Syntax."
+      }
+    },
+    {
+      "type": "expandable",
+      "title": {
+        "bg": "Среда и инструменти",
+        "en": "Environment and tools"
+      },
+      "body": {
+        "bg": "Редакторът, Time-Travel, класната стая, тетрадките, CLI командата sdev, настолното приложение и разширението за VS Code — всички с една версия.",
+        "en": "The editor, Time-Travel, the classroom, notebooks, the sdev CLI, the desktop app and the VS Code extension — all on one version."
+      }
+    },
+    {
+      "type": "expandable",
+      "title": {
+        "bg": "Библиотеки",
+        "en": "Libraries"
+      },
+      "body": {
+        "bg": "html.sdev, css.sdev, router.sdev за уеб; board блокове и симулатор за платки; невронни мрежи; OCE. Голяма част са написани на самия SDEV.",
+        "en": "html.sdev, css.sdev, router.sdev for the web; board blocks and a simulator for hardware; neural networks; OCE. Many are written in SDEV itself."
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "type": "expandable",
+      "title": {
+        "bg": "1 · Как става без C компилатор?",
+        "en": "1 · How, without a C compiler?"
+      },
+      "body": {
+        "bg": "SDEV сам генерира машинния код за x86-64. За Windows сам пише .exe файла (PE) без нито една външна зависимост, а за Linux сглобява статичен ELF файл. C/C++ компилатор не е нужен.",
+        "en": "SDEV generates the x86-64 machine code itself. For Windows it writes the .exe file (PE) with no outside dependency at all, and for Linux it assembles a static ELF file. No C/C++ compiler is needed."
+      }
+    },
+    {
+      "type": "expandable",
+      "title": {
+        "bg": "2 · Как No-Syntax не чупи код?",
+        "en": "2 · How does No-Syntax not break code?"
+      },
+      "body": {
+        "bg": "Преди да промени нещо, анализаторът проверява дали редът вече е валиден SDEV. Ако е — оставя го точно както е написан (asWritten). Помага само там, където кодът иначе не би тръгнал.",
+        "en": "Before changing anything, the analyser checks whether the line is already valid SDEV. If it is, it keeps it exactly as written (asWritten). It only helps where the code wouldn't run otherwise."
+      }
+    },
+    {
+      "type": "expandable",
+      "title": {
+        "bg": "3 · Как се проверява „еднакво“?",
+        "en": "3 · How is “the same” checked?"
+      },
+      "body": {
+        "bg": "Агентът пуска една и съща програма в браузъра и като нативен файл и сравнява изхода. Ако някоя възможност се държи различно, тестът пада.",
+        "en": "The agent runs the same program in the browser and as a native file and compares the output. If any feature behaves differently, the test fails."
+      }
+    },
+    {
+      "type": "expandable",
+      "title": {
+        "bg": "4 · Как зарежда бързо?",
+        "en": "4 · How does it load fast?"
+      },
+      "body": {
+        "bg": "Редакторът тръгва с малкото, което трябва веднага. Компилаторът, локалният ИИ и симулаторът се свалят чак когато ги отвориш — както пясъчникът на този телефон.",
+        "en": "The editor starts with just what it needs. The compiler, the local AI and the simulator are downloaded only when you open them — like the sandbox on this phone."
+      }
+    }
+  ],
+  "results": [
+    {
+      "type": "link",
+      "title": {
+        "bg": "Пробвай SDEV",
+        "en": "Try SDEV"
+      },
+      "body": {
+        "bg": "sdev.codes — в браузъра, без инсталация",
+        "en": "sdev.codes — in the browser, no install"
+      },
+      "url": "https://sdev.codes"
+    },
+    {
+      "type": "text",
+      "title": {
+        "bg": "Двете книги",
+        "en": "The two books"
+      },
+      "body": {
+        "bg": "Книгата за SDEV започва от първите стъпки и стига до модули, графика, карти, производителност и изграждане на истинско приложение — на български и на английски. Чете се на sdev.codes.",
+        "en": "The SDEV book starts from the first steps and goes all the way to modules, graphics, maps, performance and building a real app — in Bulgarian and English. You can read it on sdev.codes."
+      }
+    },
+    {
+      "type": "learn"
+    }
+  ],
+  "thanks": [
+    {
+      "type": "text",
+      "title": {
+        "bg": "Благодаря!",
+        "en": "Thank you!"
+      },
+      "body": {
+        "bg": "Сертификатът „Learned SDEV Basics“ се отключва в края. Въпроси? Можеш да пробваш SDEV веднага на sdev.codes — в браузъра, без инсталация.",
+        "en": "The “Learned SDEV Basics” certificate unlocks at the end. Questions? You can try SDEV right now at sdev.codes — in the browser, no install."
+      }
+    }
+  ]
 }

@@ -21,7 +21,7 @@ test('state: sanitize accepts valid and rejects broken input', () => {
   assert.equal(sanitizeState({ ...s, slideIndex: 99 }), null);
   assert.equal(sanitizeState({ ...s, status: 'hacked' }), null);
   assert.equal(sanitizeState({ ...s, unlocked: { sandbox: 'yes' } }), null);
-  assert.equal(sanitizeState({ ...s, slideIndex: 3 })?.slide, 'pillars');
+  assert.equal(sanitizeState({ ...s, slideIndex: 3 })?.slide, 'editions');
 });
 
 test('dialect: validation rules', () => {

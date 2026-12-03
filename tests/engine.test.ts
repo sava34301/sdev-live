@@ -25,7 +25,8 @@ test('every runnable v1 code sample in scenes.json runs without errors', () => {
   // seed VM), No-Syntax (needs the analyser), boards, canvas graphics.
   const skip = (c: string) => /#!sdev v2|^board |canvas\(|<p>|console\.log|#include|print\(|^output /m.test(c);
   const runnable = samples.filter((c) => !skip(c));
-  assert.ok(runnable.length >= 6, `found ${runnable.length}`);
+  // Most scene code now lives in playground examples (tested in playground.test.ts).
+  assert.ok(runnable.length >= 1, `found ${runnable.length}`);
   for (const code of runnable) {
     const r = runProgram(code);
     assert.ok(r.ok, `failed: ${code}\n${r.error?.message}`);

@@ -1,292 +1,278 @@
 {
- "_comment": "Bonus material for the control panel's \"Изпрати материал\". None of it is in the slide scenes: phones see it only when Sava sends it (then it stays in their timeline). Same card types as scenes.json, plus: challenge {id}, glossary {terms}, timeTravel, board, oceSensor. \"general\" can be sent on any slide.",
- "cover": [
-  {
-   "type": "text",
-   "title": {
-    "bg": "Как работи това, което гледаш?",
-    "en": "How does this work?"
-   },
-   "body": {
-    "bg": "Всяка програма, която пуснеш тук, се изпълнява от истинския SDEV — същия код, който работи на sdev.codes — направо в браузъра на телефона ти, в отделна нишка (Web Worker). Нищо не се изпраща към сървър.",
-    "en": "Every program you run here is executed by the real SDEV — the same code that runs on sdev.codes — right in your phone's browser, in a separate thread (Web Worker). Nothing is sent to a server."
-   }
-  }
- ],
- "problem": [
-  {
-   "type": "codeCompare",
-   "items": [
+  "_comment": "Bonus material for the control panel's \"Изпрати материал\". None of it is in the slide scenes: phones see it only when Sava sends it (then it stays in their timeline). Same card types as scenes.json, plus: challenge {id}, glossary {terms}, timeTravel, board, oceSensor. \"general\" can be sent on any slide.",
+  "cover": [
     {
-     "lang": "Classic v1",
-     "code": "speak(\"Здравей\")"
-    },
-    {
-     "lang": "Prism v2",
-     "code": "#!sdev v2\nsay \"Здравей\""
-    },
-    {
-     "lang": "Български",
-     "code": "кажи(\"Здравей\")"
+      "type": "text",
+      "title": {
+        "bg": "Как работи това, което гледаш?",
+        "en": "How does this work?"
+      },
+      "body": {
+        "bg": "Всяка програма, която пуснеш тук, се изпълнява от истинския SDEV — същия код, който работи на sdev.codes — направо в браузъра на телефона ти, в отделна нишка (Web Worker). Нищо не се изпраща към сървър.",
+        "en": "Every program you run here is executed by the real SDEV — the same code that runs on sdev.codes — right in your phone's browser, in a separate thread (Web Worker). Nothing is sent to a server."
+      }
     }
-   ]
-  },
-  {
-   "type": "challenge",
-   "id": "hello"
-  }
- ],
- "idea": [
-  {
-   "type": "playground",
-   "title": {
-    "bg": "Бонус: костенурката рисува спирала",
-    "en": "Bonus: the turtle draws a spiral"
-   },
-   "examples": [
-    "spiral"
-   ]
-  },
-  {
-   "type": "text",
-   "title": {
-    "bg": "Сайтове, написани на SDEV",
-    "en": "Websites written in SDEV"
-   },
-   "body": {
-    "bg": "Инструментите за уеб са написани на самия SDEV: html.sdev, css.sdev, components.sdev, router.sdev, reactive.sdev и други в папката lang/web/ на проекта.",
-    "en": "The web toolkit is written in SDEV itself: html.sdev, css.sdev, components.sdev, router.sdev, reactive.sdev and more in the project's lang/web/ folder."
-   }
-  }
- ],
- "pillars": [
-  {
-   "type": "facts",
-   "items": [
+  ],
+  "problem": [
     {
-     "value": "29",
-     "label": {
-      "bg": "набора тестове в самохостващия се тест харнес (scripts/test-all.sdev)",
-      "en": "test suites in the self-hosted test harness (scripts/test-all.sdev)"
-     }
+      "type": "codeCompare",
+      "items": [
+        {
+          "lang": "Classic v1",
+          "code": "speak(\"Здравей\")"
+        },
+        {
+          "lang": "Prism v2",
+          "code": "#!sdev v2\nsay \"Здравей\""
+        },
+        {
+          "lang": "Български",
+          "code": "кажи(\"Здравей\")"
+        }
+      ]
     },
     {
-     "value": "15",
-     "label": {
-      "bg": "статични диагностики SDEV001–SDEV015 в проверката на кода",
-      "en": "static diagnostics SDEV001–SDEV015 in the linter"
-     }
-    },
-    {
-     "value": "5.1.0",
-     "label": {
-      "bg": "една версия за IDE, CLI, VS Code и настолното приложение",
-      "en": "one version for the IDE, CLI, VS Code and the desktop app"
-     }
+      "type": "challenge",
+      "id": "hello"
     }
-   ]
-  }
- ],
- "editions": [
-  {
-   "type": "playground",
-   "title": {
-    "bg": "Бонус: Prism v2 на български",
-    "en": "Bonus: Prism v2 in Bulgarian"
-   },
-   "examples": [
-    "bg-v2",
-    "v2-factorial"
-   ]
-  },
-  {
-   "type": "text",
-   "title": {
-    "bg": "Гаранцията asWritten()",
-    "en": "The asWritten() guarantee"
-   },
-   "body": {
-    "bg": "Работещите v1 и v2 програми минават байт по байт, без пренаписване. Ако правило прочете файла погрешно, SDEV винаги се връща към твоя файл точно както си го написал.",
-    "en": "Working v1 and v2 programs pass through byte for byte, never rewritten. If a rule misreads the file, SDEV always falls back to your exact file."
-   }
-  }
- ],
- "numbers": [
-  {
-   "type": "text",
-   "title": {
-    "bg": "Какво са 10 232 библиотеки?",
-    "en": "What are 10,232 libraries?"
-   },
-   "body": {
-    "bg": "Каталогът индексира Arduino библиотеки — за сензори, дисплеи, мотори и още — които могат да се ползват от код на SDEV в board блок.",
-    "en": "The catalogue indexes Arduino libraries — for sensors, displays, motors and more — that SDEV code can use inside a board block."
-   }
-  },
-  {
-   "type": "glossary",
-   "terms": [
-    "Микроконтролер",
-    "Самохостване"
-   ]
-  }
- ],
- "code": [
-  {
-   "type": "playground",
-   "title": {
-    "bg": "Бонус: FizzBuzz на български",
-    "en": "Bonus: FizzBuzz in Bulgarian"
-   },
-   "examples": [
-    "fizzbuzz-bg"
-   ]
-  },
-  {
-   "type": "challenge",
-   "id": "bug"
-  }
- ],
- "ide": [
-  {
-   "type": "image",
-   "src": "/media/docs-reader.png",
-   "alt": {
-    "bg": "Четецът на документацията",
-    "en": "The documentation reader"
-   },
-   "caption": {
-    "bg": "Четецът на документацията: книгата за sdev със 132 глави.",
-    "en": "The documentation reader: the sdev book with 132 chapters."
-   }
-  },
-  {
-   "type": "timeTravel"
-  }
- ],
- "dialects": [
-  {
-   "type": "text",
-   "title": {
-    "bg": "Диалекти, вече публикувани на sdev.codes",
-    "en": "Dialects already published on sdev.codes"
-   },
-   "body": {
-    "bg": "В Dialect Studio има публикувани диалекти, например „Pirate sdev“ (sdev for bulgarian pirates) и „Robot sdev“ (SDEV for American robots).",
-    "en": "Dialect Studio already has published dialects, e.g. “Pirate sdev” (sdev for bulgarian pirates) and “Robot sdev” (SDEV for American robots)."
-   }
-  },
-  {
-   "type": "link",
-   "title": "Dialect Studio",
-   "body": "sdev.codes/dialects",
-   "url": "https://sdev.codes/dialects"
-  }
- ],
- "architecture": [
-  {
-   "type": "glossary",
-   "terms": [
-    "Лексер",
-    "Парсер",
-    "AST",
-    "Байткод"
-   ]
-  }
- ],
- "compiler": [
-  {
-   "type": "text",
-   "title": {
-    "bg": "Всичко започва от едно малко семе",
-    "en": "It all starts from one small seed"
-   },
-   "body": {
-    "bg": "sdev-seed.wasm е около 1 700 реда ръчно писан WebAssembly Text, а готовият файл е под 8 KB. От него започва самокомпилирането.",
-    "en": "sdev-seed.wasm is about 1,700 lines of hand-written WebAssembly Text, and the finished file is under 8 KB. Self-compilation starts from it."
-   }
-  },
-  {
-   "type": "link",
-   "title": {
-    "bg": "Инженерната монография",
-    "en": "The engineering monograph"
-   },
-   "body": {
-    "bg": "Как е направено самохостването",
-    "en": "How self-hosting was built"
-   },
-   "url": "https://sdev.codes/docs/self-hosting-design-guide"
-  }
- ],
- "hardware": [
-  {
-   "type": "board"
-  },
-  {
-   "type": "oceSensor"
-  }
- ],
- "challenges": [
-  {
-   "type": "challenge",
-   "id": "bulgarian"
-  }
- ],
- "results": [
-  {
-   "type": "text",
-   "title": {
-    "bg": "Сайт на 5 езика",
-    "en": "A site in 5 languages"
-   },
-   "body": {
-    "bg": "sdev.codes е на български, английски, испански, френски и немски, със светла и тъмна тема.",
-    "en": "sdev.codes is in Bulgarian, English, Spanish, French and German, with light and dark themes."
-   }
-  },
-  {
-   "type": "link",
-   "title": {
-    "bg": "Дарения за хора в нужда",
-    "en": "Donations for people in need"
-   },
-   "body": "sdev.codes/donate",
-   "url": "https://sdev.codes/donate"
-  }
- ],
- "thanks": [
-  {
-   "type": "text",
-   "title": {
-    "bg": "Какво да пробваш довечера",
-    "en": "What to try tonight"
-   },
-   "body": {
-    "bg": "1. Отвори sdev.codes/ide — без инсталация.\n2. Напиши програма на български: изкова, кажи, цикъл.\n3. Направи свой диалект в Dialect Studio.\n4. Пусни OCE примера и виж как сам открива закон.",
-    "en": "1. Open sdev.codes/ide — no install.\n2. Write a program in Bulgarian: изкова, кажи, цикъл.\n3. Make your own dialect in Dialect Studio.\n4. Run the OCE example and watch it find a law by itself."
-   }
-  }
- ],
- "general": [
-  {
-   "type": "text",
-   "title": {
-    "bg": "Събираш ли значки?",
-    "en": "Collecting badges?"
-   },
-   "body": {
-    "bg": "Натисни ★ горе вдясно — там са твоите значки и колко още можеш да събереш.",
-    "en": "Tap ★ at the top right to see your badges and how many more you can collect."
-   }
-  },
-  {
-   "type": "glossary",
-   "terms": [
-    "Компилатор",
-    "Интерпретатор",
-    "WebAssembly"
-   ]
-  }
- ]
+  ],
+  "idea": [
+    {
+      "type": "text",
+      "title": {
+        "bg": "Сайтове, написани на SDEV",
+        "en": "Websites written in SDEV"
+      },
+      "body": {
+        "bg": "Инструментите за уеб са написани на самия SDEV: html.sdev, css.sdev, components.sdev, router.sdev, reactive.sdev и други в папката lang/web/ на проекта.",
+        "en": "The web toolkit is written in SDEV itself: html.sdev, css.sdev, components.sdev, router.sdev, reactive.sdev and more in the project's lang/web/ folder."
+      }
+    }
+  ],
+  "editions": [
+    {
+      "type": "playground",
+      "title": {
+        "bg": "Бонус: Prism v2 на български",
+        "en": "Bonus: Prism v2 in Bulgarian"
+      },
+      "examples": [
+        "bg-v2",
+        "v2-factorial"
+      ]
+    },
+    {
+      "type": "text",
+      "title": {
+        "bg": "Гаранцията asWritten()",
+        "en": "The asWritten() guarantee"
+      },
+      "body": {
+        "bg": "Работещите v1 и v2 програми минават байт по байт, без пренаписване. Ако правило прочете файла погрешно, SDEV винаги се връща към твоя файл точно както си го написал.",
+        "en": "Working v1 and v2 programs pass through byte for byte, never rewritten. If a rule misreads the file, SDEV always falls back to your exact file."
+      }
+    }
+  ],
+  "languages": [],
+  "code": [
+    {
+      "type": "playground",
+      "title": {
+        "bg": "Бонус: FizzBuzz на български",
+        "en": "Bonus: FizzBuzz in Bulgarian"
+      },
+      "examples": [
+        "fizzbuzz-bg"
+      ]
+    },
+    {
+      "type": "challenge",
+      "id": "bug"
+    }
+  ],
+  "dialects": [
+    {
+      "type": "text",
+      "title": {
+        "bg": "Диалекти, вече публикувани на sdev.codes",
+        "en": "Dialects already published on sdev.codes"
+      },
+      "body": {
+        "bg": "В Dialect Studio има публикувани диалекти, например „Pirate sdev“ (sdev for bulgarian pirates) и „Robot sdev“ (SDEV for American robots).",
+        "en": "Dialect Studio already has published dialects, e.g. “Pirate sdev” (sdev for bulgarian pirates) and “Robot sdev” (SDEV for American robots)."
+      }
+    },
+    {
+      "type": "link",
+      "title": "Dialect Studio",
+      "body": "sdev.codes/dialects",
+      "url": "https://sdev.codes/dialects"
+    }
+  ],
+  "ide": [
+    {
+      "type": "image",
+      "src": "/media/docs-reader.png",
+      "alt": {
+        "bg": "Четецът на документацията",
+        "en": "The documentation reader"
+      },
+      "caption": {
+        "bg": "Четецът на документацията: книгата за sdev със 132 глави.",
+        "en": "The documentation reader: the sdev book with 132 chapters."
+      }
+    }
+  ],
+  "pipeline": [
+    {
+      "type": "glossary",
+      "terms": [
+        "Лексер",
+        "Парсер",
+        "AST",
+        "Байткод"
+      ]
+    }
+  ],
+  "compiler": [
+    {
+      "type": "text",
+      "title": {
+        "bg": "Всичко започва от едно малко семе",
+        "en": "It all starts from one small seed"
+      },
+      "body": {
+        "bg": "sdev-seed.wasm е около 1 700 реда ръчно писан WebAssembly Text, а готовият файл е под 8 KB. От него започва самокомпилирането.",
+        "en": "sdev-seed.wasm is about 1,700 lines of hand-written WebAssembly Text, and the finished file is under 8 KB. Self-compilation starts from it."
+      }
+    },
+    {
+      "type": "link",
+      "title": {
+        "bg": "Инженерната монография",
+        "en": "The engineering monograph"
+      },
+      "body": {
+        "bg": "Как е направено самохостването",
+        "en": "How self-hosting was built"
+      },
+      "url": "https://sdev.codes/docs/self-hosting-design-guide"
+    },
+    {
+      "type": "glossary",
+      "terms": [
+        "Микроконтролер",
+        "Самохостване"
+      ]
+    }
+  ],
+  "hardware": [
+    {
+      "type": "text",
+      "title": {
+        "bg": "Какво са 10 232 библиотеки?",
+        "en": "What are 10,232 libraries?"
+      },
+      "body": {
+        "bg": "Каталогът индексира Arduino библиотеки — за сензори, дисплеи, мотори и още — които могат да се ползват от код на SDEV в board блок.",
+        "en": "The catalogue indexes Arduino libraries — for sensors, displays, motors and more — that SDEV code can use inside a board block."
+      }
+    },
+    {
+      "type": "board"
+    },
+    {
+      "type": "oceSensor"
+    }
+  ],
+  "architecture": [
+    {
+      "type": "facts",
+      "items": [
+        {
+          "value": "29",
+          "label": {
+            "bg": "набора тестове в самохостващия се тест харнес (scripts/test-all.sdev)",
+            "en": "test suites in the self-hosted test harness (scripts/test-all.sdev)"
+          }
+        },
+        {
+          "value": "15",
+          "label": {
+            "bg": "статични диагностики SDEV001–SDEV015 в проверката на кода",
+            "en": "static diagnostics SDEV001–SDEV015 in the linter"
+          }
+        },
+        {
+          "value": "5.1.0",
+          "label": {
+            "bg": "една версия за IDE, CLI, VS Code и настолното приложение",
+            "en": "one version for the IDE, CLI, VS Code and the desktop app"
+          }
+        }
+      ]
+    }
+  ],
+  "challenges": [
+    {
+      "type": "challenge",
+      "id": "bulgarian"
+    }
+  ],
+  "results": [
+    {
+      "type": "text",
+      "title": {
+        "bg": "Сайт на 5 езика",
+        "en": "A site in 5 languages"
+      },
+      "body": {
+        "bg": "sdev.codes е на български, английски, испански, френски и немски, със светла и тъмна тема.",
+        "en": "sdev.codes is in Bulgarian, English, Spanish, French and German, with light and dark themes."
+      }
+    },
+    {
+      "type": "link",
+      "title": {
+        "bg": "Дарения за хора в нужда",
+        "en": "Donations for people in need"
+      },
+      "body": "sdev.codes/donate",
+      "url": "https://sdev.codes/donate"
+    }
+  ],
+  "thanks": [
+    {
+      "type": "text",
+      "title": {
+        "bg": "Какво да пробваш довечера",
+        "en": "What to try tonight"
+      },
+      "body": {
+        "bg": "1. Отвори sdev.codes/ide — без инсталация.\n2. Напиши програма на български: изкова, кажи, цикъл.\n3. Направи свой диалект в Dialect Studio.\n4. Пусни OCE примера и виж как сам открива закон.",
+        "en": "1. Open sdev.codes/ide — no install.\n2. Write a program in Bulgarian: изкова, кажи, цикъл.\n3. Make your own dialect in Dialect Studio.\n4. Run the OCE example and watch it find a law by itself."
+      }
+    }
+  ],
+  "general": [
+    {
+      "type": "text",
+      "title": {
+        "bg": "Събираш ли значки?",
+        "en": "Collecting badges?"
+      },
+      "body": {
+        "bg": "Натисни ★ горе вдясно — там са твоите значки и колко още можеш да събереш.",
+        "en": "Tap ★ at the top right to see your badges and how many more you can collect."
+      }
+    },
+    {
+      "type": "glossary",
+      "terms": [
+        "Компилатор",
+        "Интерпретатор",
+        "WebAssembly"
+      ]
+    }
+  ]
 }
