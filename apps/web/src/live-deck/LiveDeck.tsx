@@ -7,7 +7,6 @@ import { playSdev } from '../sdev/client';
 import type { PlayResult } from '../sdev/types';
 import { CodeBlock } from '../cards/CodeBlock';
 import { canvasSize, drawCommands } from '../cards/canvasDraw';
-import { QrCode } from '../slides/QrCode';
 import { ALL_EXAMPLES } from '../experiences/playground/examples';
 import { WORLD_LAND_PATH } from '../experiences/languages/worldLand';
 import { COORDS, LANGS, SHOWN, project, reverseTable } from '../experiences/languages/LanguageMap';
@@ -109,11 +108,6 @@ function Cover() {
           <Line i={1}>така, както</Line>
           <Line i={2}><Ser>говориш.</Ser><span className="ld-cursor" /></Line>
         </H>
-        <div className="ld-qr-card ldrv" style={d(500)}>
-          <QrCode text={config.publicUrl.toUpperCase()} size={300} dark="#13161B" light="#FFFFFF" />
-          <span className="ld-label">Пробвай на телефона</span>
-          <b>{config.qrText}</b>
-        </div>
       </div>
       <p className="ld-sub ldrv" style={d(380)}>Езикът за програмиране, който разбира и български.</p>
       <div className="ld-ticker"><div className="ld-ticker-track">{[...FORGE, ...FORGE].map((w, i) => <span key={i}>{w}<i>/</i></span>)}</div></div>
@@ -394,11 +388,6 @@ function Thanks() {
         <div>
           <H size={250}><Line i={0}><Ser>Благодаря!</Ser></Line></H>
           <div className="ld-thanks-row ldrv" style={d(400)}><span className="ld-chip ink">Въпроси?</span><span className="ld-chip">sdev.codes</span></div>
-        </div>
-        <div className="ld-qr-card big ldrv" style={d(300)}>
-          <QrCode text={config.publicUrl.toUpperCase()} size={380} dark="#13161B" light="#FFFFFF" />
-          <span className="ld-label">материали и сертификат</span>
-          <b>{config.qrText}</b>
         </div>
       </div>
       <footer className="ld-foot"><span className="ld-who">Сава Миланов · VII а клас</span><span className="ld-label">ПМГ „Христо Смирненски“, гр. Перник · s.milanov2024@pmg-pernik.com</span></footer>

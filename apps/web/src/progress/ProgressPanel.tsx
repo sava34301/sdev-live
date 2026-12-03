@@ -38,7 +38,7 @@ export default function ProgressPanel({ onChallenges }: { onChallenges?: () => v
           );
         })}
       </ul>
-      <p className="note">{lang === 'bg' ? 'Значките остават само на твоя телефон и се отпечатват на твоя сертификат.' : 'Badges stay on your phone only and are printed on your certificate.'}</p>
+      <p className="note">{lang === 'bg' ? 'Значките остават само на твоя телефон.' : 'Badges stay on your phone only.'}</p>
     </div>
   );
 }

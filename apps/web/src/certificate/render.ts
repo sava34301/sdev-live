@@ -6,7 +6,6 @@ import config from '@content/config.json';
 import partnersFile from '@content/partners.json';
 import type { Lang } from '../i18n';
 import { DICTS } from '../i18n';
-import { BADGES, type BadgeId } from '../progress/badges';
 
 export const CERT_W = 3508;
 export const CERT_H = 2480;
@@ -24,8 +23,6 @@ export interface CertData {
   /** YYYY-MM-DD */
   date: string;
   lang: Lang;
-  /** The person's own earned badges (printed as medals). */
-  badges?: BadgeId[];
 }
 
 interface Partner { name: string; logo: string; text?: { bg: string; en?: string } }
@@ -118,7 +115,7 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: CertData)
   ctx.textAlign = 'right';
   ctx.font = `500 40px ${LABEL}`;
   ctx.fillStyle = C.muted;
-  const eyebrow = (data.lang === 'bg' ? config.eventName.bg : config.eventName.en).toUpperCase();
+  const eyebrow = 'SDEV.CODES';
   ctx.letterSpacing = '6px';
   ctx.fillText(eyebrow, CERT_W - M, 390);
   ctx.letterSpacing = '0px';
@@ -152,33 +149,9 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: CertData)
   // Attendance line.
   ctx.fillStyle = C.ink;
   ctx.font = `400 64px ${BODY}`;
-  const event = data.lang === 'bg' ? config.eventName.bg : config.eventName.en;
-  const line = t.certAttended.replace('{event}', event).replace('{date}', formatDate(data.date, data.lang));
+  // Non-breaking spaces keep the date on one line.
+  const line = t.certAttended.replace('{date}', formatDate(data.date, data.lang).replace(/ /g, '\u00a0'));
   wrap(ctx, line, CERT_W - 2 * M - 760).forEach((l, i) => ctx.fillText(l, M, 1500 + i * 88));
-
-  // Earned badges: lime medals with their glyphs.
-  const earned = BADGES.filter((b) => data.badges?.includes(b.id));
-  if (earned.length) {
-    ctx.font = `500 34px ${LABEL}`;
-    ctx.fillStyle = C.muted;
-    ctx.letterSpacing = '5px';
-    ctx.fillText(`${data.lang === 'bg' ? 'ЗНАЧКИ' : 'BADGES'} · ${earned.length}/${BADGES.length}`, M, 1700);
-    ctx.letterSpacing = '0px';
-    const r = 44;
-    earned.forEach((b, i) => {
-      const cx = M + r + i * (r * 2 + 18);
-      const cy = 1790;
-      ctx.beginPath(); ctx.arc(cx, cy, r + 5, 0, Math.PI * 2); ctx.fillStyle = C.ink; ctx.fill();
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = C.lime; ctx.fill();
-      ctx.fillStyle = C.ink;
-      ctx.font = `600 ${b.glyph.length > 2 ? 24 : 32}px ${LABEL}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(b.glyph, cx, cy + 2);
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-    });
-  }
 
   // Signature.
   ctx.strokeStyle = C.ink;
