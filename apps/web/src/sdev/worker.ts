@@ -8,14 +8,14 @@ export type WorkerRequest =
   | { id: number; kind: 'run'; code: string }
   | { id: number; kind: 'journey'; code: string; custom?: Record<string, string> }
   | { id: number; kind: 'prism'; code: string }
-  | { id: number; kind: 'play'; code: string }
+  | { id: number; kind: 'play'; code: string; exact?: boolean }
   | { id: number; kind: 'ping' };
 
 self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
   const req = e.data;
   try {
     if (req.kind === 'play') {
-      (self as DedicatedWorkerGlobalScope).postMessage({ id: req.id, result: await play(req.code) });
+      (self as DedicatedWorkerGlobalScope).postMessage({ id: req.id, result: await play(req.code, { exact: req.exact }) });
       return;
     }
     if (req.kind === 'run') (self as DedicatedWorkerGlobalScope).postMessage({ id: req.id, result: runProgram(req.code) });

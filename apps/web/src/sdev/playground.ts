@@ -55,7 +55,7 @@ function finish(r: { lines: string[]; commands: GfxCommand[]; error?: string }, 
 }
 
 /** Runs any edition. Prism v2 is async (self-hosted compiler on the seed VM). */
-export async function play(code: string): Promise<PlayResult> {
+export async function play(code: string, opts: { exact?: boolean } = {}): Promise<PlayResult> {
   const t0 = performance.now();
   const hw = boardCpp(code);
   const extra = { ino: hw.ino, board: hw.board };
@@ -67,6 +67,8 @@ export async function play(code: string): Promise<PlayResult> {
       return { lines: [], commands: [], error: e instanceof Error ? e.message : String(e), ms: performance.now() - t0, edition: 'v2', canonical: null, changed: false, notes: [], ...extra };
     }
   }
+  // Exact (Classic v1 sandbox): run the file as written, so errors point at the author's own lines.
+  if (opts.exact) return finish(v1(code), t0, { edition: 'v1', canonical: code, ...extra });
   const ai = isAiDialect(code);
   if (ai) {
     const canon = aiToSdev(code);

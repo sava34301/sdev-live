@@ -69,3 +69,35 @@ test('journey with a personal dialect shows the dialect stage', async () => {
   assert.equal(j.dialect?.pairs.length, 3);
   assert.deepEqual(j.output, ['Hello, Ada!']);
 });
+
+test('sandbox: every starter file in every mode runs, and a personal dialect runs after translation', async () => {
+  const { STARTERS, dialectFiles } = await import('../apps/web/src/experiences/sandbox/modes');
+  const { ENGLISH, BULGARIAN, translate } = await import('../apps/web/src/experiences/dialect/dialect');
+  for (const [mode, files] of Object.entries(STARTERS)) {
+    for (const f of files) {
+      const code = mode === 'v2' && !f.code.startsWith('#!sdev v2') ? `#!sdev v2\n${f.code}` : f.code;
+      const r = await play(code);
+      assert.equal(r.error, undefined, `${mode}/${f.name}: ${r.error}`);
+      assert.ok(r.lines.length || r.commands.length, `${mode}/${f.name} produced nothing`);
+      if (mode === 'v2') assert.equal(r.edition, 'v2', f.name);
+    }
+  }
+  const nosyntax = await play(STARTERS.nosyntax[0].code);
+  assert.equal(nosyntax.edition, 'nosyntax');
+  assert.ok(nosyntax.canonical && nosyntax.changed, 'No-Syntax shows how SDEV read it');
+  const words = { ...BULGARIAN, forge: 'пирон', speak: 'викни', conjure: 'магия' };
+  for (const f of dialectFiles(words)) {
+    const r = await play(translate(f.code, words, ENGLISH));
+    assert.equal(r.error, undefined, `dialect/${f.name}: ${r.error}`);
+    assert.ok(r.lines.length > 0, f.name);
+  }
+});
+
+test('sandbox Classic mode runs exactly as written: errors point at the author\'s line', async () => {
+  const r = await play('forge x be 5\nspeak(x +)\n', { exact: true });
+  assert.ok(r.error);
+  assert.match(r.error!, /line 2/);
+  assert.equal(r.changed, false);
+  const canvas = await play('canvas(100, 100)\ncircle(50, 50, 20)', { exact: true });
+  assert.ok(canvas.commands.some((c) => c.type === 'circle'), 'Classic mode still draws');
+});
