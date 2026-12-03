@@ -2,8 +2,8 @@
 // server stores and relays it; /present and the phones only read it.
 
 export const SLIDE_IDS = [
-  'cover', 'problem', 'idea', 'pillars', 'editions', 'numbers', 'code', 'ide', 'dialects',
-  'architecture', 'compiler', 'hardware', 'challenges', 'results', 'thanks',
+  'cover', 'problem', 'idea', 'editions', 'languages', 'code', 'dialects', 'ide', 'pipeline',
+  'compiler', 'hardware', 'architecture', 'challenges', 'results', 'thanks',
 ] as const;
 export type SlideId = (typeof SLIDE_IDS)[number];
 
@@ -15,7 +15,7 @@ export type Status = 'waiting' | 'live' | 'ended';
 export const EXPERIENCE_SLIDE: Record<Experience, SlideId> = {
   sandbox: 'code',
   dialectStudio: 'dialects',
-  compilerJourney: 'architecture',
+  compilerJourney: 'pipeline',
 };
 
 export interface PushedCard {
@@ -40,7 +40,7 @@ export interface LiveState {
   startedAt: number | null;
   /** Projector blacked out (B key). */
   blackout: boolean;
-  /** Which presentation the projector shows: the Claude Slides export or the Live deck. */
+  /** Which design the projector uses for the story: classic (Claude Slides look) or Live (sdev.codes look). */
   deck: 'original' | 'live';
   updatedAt: number;
 }
@@ -77,9 +77,9 @@ export function sanitizeState(raw: unknown): LiveState | null {
   let pushed: PushedCard | null = null;
   const p = s.pushedCard as Record<string, unknown> | null | undefined;
   if (p) {
-    if (typeof p.id !== 'string' || p.id.length > 64 || typeof p.card !== 'number' || typeof p.at !== 'number'
-      || !(SLIDE_IDS.includes(p.slide as SlideId) || p.slide === 'general')) return null;
-    pushed = { id: p.id, slide: p.slide as SlideId | 'general', card: p.card, at: p.at };
+    if (typeof p.id !== 'string' || p.id.length > 64 || typeof p.card !== 'number' || typeof p.at !== 'number') return null;
+    // A card from a slide that no longer exists (older story) is simply dropped.
+    if (SLIDE_IDS.includes(p.slide as SlideId) || p.slide === 'general') pushed = { id: p.id, slide: p.slide as SlideId | 'general', card: p.card, at: p.at };
   }
   return {
     sessionId: s.sessionId,

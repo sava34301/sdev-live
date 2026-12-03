@@ -5,7 +5,6 @@ import config from '@content/config.json';
 import { useLang, useT, type TKey } from '../i18n';
 import { checkName, cleanName, MAX_NAME, type NameProblem } from '../shared/names';
 import { canvasToBlob, drawCertificate, makePdf } from './render';
-import { useProgress } from '../progress/progress';
 
 interface Issued { id: string; name: string; date: string }
 
@@ -41,7 +40,6 @@ export default function Certificate({ unlocked }: { unlocked: boolean }) {
   const [touched, setTouched] = useState(false);
   const [iosHint, setIosHint] = useState(false);
   const previewRef = useRef<HTMLCanvasElement>(null);
-  const { badges } = useProgress();
 
   const problem = checkName(name);
   const shown: Issued = current && !name ? current : { id: '', name: cleanName(name), date: today() };
@@ -49,10 +47,10 @@ export default function Certificate({ unlocked }: { unlocked: boolean }) {
   // Live preview (debounced).
   useEffect(() => {
     const id = window.setTimeout(() => {
-      if (previewRef.current) drawCertificate(previewRef.current, { name: shown.name, id: shown.id || null, date: shown.date, lang, badges });
+      if (previewRef.current) drawCertificate(previewRef.current, { name: shown.name, id: shown.id || null, date: shown.date, lang });
     }, 120);
     return () => window.clearTimeout(id);
-  }, [shown.name, shown.id, shown.date, lang, badges]);
+  }, [shown.name, shown.id, shown.date, lang]);
 
   if (!unlocked) return <p className="muted center">{t('certLocked')}</p>;
 
@@ -86,7 +84,7 @@ export default function Certificate({ unlocked }: { unlocked: boolean }) {
 
   const render = async (c: Issued) => {
     const canvas = document.createElement('canvas');
-    await drawCertificate(canvas, { name: c.name, id: c.id, date: c.date, lang, badges });
+    await drawCertificate(canvas, { name: c.name, id: c.id, date: c.date, lang });
     return canvasToBlob(canvas);
   };
 

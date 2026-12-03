@@ -101,7 +101,7 @@ export const en: Record<keyof typeof bg, string> = {
   certError: 'Something went wrong. Try again in a moment.',
   certLocked: 'Certificates unlock at the end of the presentation.',
   certTitleBg: 'Основи на SDEV',
-  certAttended: 'Attended the presentation of SDEV at the {event}, {date}',
+  certAttended: 'Attended the presentation of the SDEV programming language, {date}',
   certAuthor: 'author of SDEV',
   certIssuedBy: 'Issued by SDEV. Not an official document.',
   certSupportedBy: 'Supported by',

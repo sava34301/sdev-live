@@ -1,5 +1,5 @@
-// Personal achievements. They live only on the phone (localStorage) and on
-// the person's own certificate — nothing is sent anywhere or shown to others.
+// Personal achievements. They live only on the phone (localStorage) —
+// nothing is sent anywhere or shown to others.
 import type { Localized } from '../i18n';
 
 export type BadgeId =

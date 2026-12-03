@@ -3,9 +3,8 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import config from '@content/config.json';
 import { useControl } from '../sync/useControl';
-import { loadDeck, type Slide } from '../slides/deck';
-import { SlideView } from '../slides/SlideView';
-import { slideOverlay } from '../slides/overlays';
+import { STORY, type StorySlide } from '../slides/story';
+import type { DeckTheme } from '../live-deck/LiveDeck';
 import { EXPERIENCE_SLIDE, SLIDE_IDS, initialState, type Experience, type LiveState } from '../shared/state';
 import { PUSH, cardLabel, type PushSource } from '../scenes/types';
 import { pick } from '../i18n';
@@ -34,14 +33,14 @@ export default function Control() {
   const [navDir, setNavDir] = useState<null | ((d: 1 | -1) => void)>(null);
   const ctl = useControl((d) => navDir?.(d));
   const { state, update, key, setKey, conn, auth, phones } = ctl;
-  const [deck, setDeck] = useState<Slide[] | null>(null);
+  const deck = STORY;
   // Bonus cards already sent in this session (only for the presenter's overview).
   const sentKey = `sdev-live:sent:${state.sessionId}:${state.startedAt ?? 0}`;
   const [sent, setSent] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(sentKey) ?? '[]'); } catch { return []; } });
   useEffect(() => { try { setSent(JSON.parse(localStorage.getItem(sentKey) ?? '[]')); } catch { setSent([]); } }, [sentKey]);
   const markSent = (k: string) => setSent((list) => { const next = list.includes(k) ? list : [...list, k]; try { localStorage.setItem(sentKey, JSON.stringify(next)); } catch { /* ignore */ } return next; });
 
-  useEffect(() => { loadDeck().then(setDeck); document.title = 'SDEV — контролен панел'; }, []);
+  useEffect(() => { document.title = 'SDEV — контролен панел'; }, []);
 
   const nav = useCallback((d: 1 | -1) => update((s) => goTo(s, s.slideIndex + d)), [update]);
   useEffect(() => { setNavDir(() => nav); }, [nav]);
@@ -64,6 +63,7 @@ export default function Control() {
 
   const slide = deck?.[state.slideIndex];
   const next = deck?.[state.slideIndex + 1];
+  const theme: DeckTheme = state.deck === 'live' ? 'live' : 'classic';
   const offered = (Object.keys(EXPERIENCE_SLIDE) as Experience[]).filter((e) => EXPERIENCE_SLIDE[e] === state.slide);
   const serverColor = conn === 'open' && auth === 'ok' ? 'green' : conn === 'open' ? 'yellow' : 'red';
   const serverText = conn !== 'open' ? 'няма връзка — само проектор' : auth === 'ok' ? 'свързан' : 'проверка на ключа…';
@@ -81,8 +81,8 @@ export default function Control() {
 
       <div className="ctl-main">
         <section className="ctl-current">
-          <div className="ctl-label">Сега · {state.slideIndex + 1} / {SLIDE_IDS.length} · {slide?.title}</div>
-          <div className="ctl-thumb big">{slide && <Thumb live={state.deck === 'live'} slide={slide} overlay />}{state.blackout && <div className="ctl-black">ЗАТЪМНЕНО (B)</div>}</div>
+          <div className="ctl-label">Сега · {state.slideIndex + 1} / {SLIDE_IDS.length} · {slide && pick(slide.title, 'bg')}</div>
+          <div className="ctl-thumb big">{slide && <Thumb theme={theme} slide={slide} />}{state.blackout && <div className="ctl-black">ЗАТЪМНЕНО (B)</div>}</div>
           <div className="ctl-nav">
             <button className="cbtn" onClick={() => nav(-1)} disabled={state.slideIndex === 0}>← Предишен</button>
             {state.status === 'waiting' && <button className="cbtn primary" onClick={() => update((s) => ({ ...s, status: 'live', startedAt: Date.now() }))}>▶ Започни</button>}
@@ -90,9 +90,9 @@ export default function Control() {
           </div>
           <div className="ctl-strip" role="list" aria-label="Всички слайдове">
             {deck?.map((d) => (
-              <button key={d.id} role="listitem" className={`ctl-mini ${d.index === state.slideIndex ? 'on' : ''}`} title={`${d.index + 1}. ${d.title}`}
+              <button key={d.id} role="listitem" className={`ctl-mini ${d.index === state.slideIndex ? 'on' : ''}`} title={`${d.index + 1}. ${pick(d.title, "bg")}`}
                 onClick={() => update((s) => goTo(s, d.index))}>
-                <Thumb live={state.deck === 'live'} slide={d} />
+                <Thumb theme={theme} slide={d} />
                 <span className="ctl-mini-n">{d.index + 1}</span>
                 {Object.values(EXPERIENCE_SLIDE).includes(d.id) && <span className="ctl-mini-dot" aria-label="голямо преживяване" />}
               </button>
@@ -102,7 +102,7 @@ export default function Control() {
 
         <section className="ctl-side">
           <div className="ctl-label">След това</div>
-          <div className="ctl-thumb small">{next ? <Thumb live={state.deck === 'live'} slide={next} /> : <div className="ctl-end">Край</div>}</div>
+          <div className="ctl-thumb small">{next ? <Thumb theme={theme} slide={next} /> : <div className="ctl-end">Край</div>}</div>
           <div className="ctl-label">Бележки</div>
           <div className="ctl-notes">{slide?.notes}</div>
         </section>
@@ -154,7 +154,7 @@ export default function Control() {
         <div className="ctl-group">
           <div className="ctl-label">Презентация на проектора</div>
           <div className="deck-switch" role="radiogroup">
-            <button role="radio" aria-checked={state.deck === 'original'} className={state.deck === 'original' ? 'on' : ''} onClick={() => update((s) => ({ ...s, deck: 'original' }))}>Оригинал <small>Claude Slides</small></button>
+            <button role="radio" aria-checked={state.deck === 'original'} className={state.deck === 'original' ? 'on' : ''} onClick={() => update((s) => ({ ...s, deck: 'original' }))}>Класически <small>стилът на Claude Slides</small></button>
             <button role="radio" aria-checked={state.deck === 'live'} className={state.deck === 'live' ? 'on' : ''} onClick={() => update((s) => ({ ...s, deck: 'live' }))}>Live <small>sdev.codes стил, код на живо</small></button>
           </div>
         </div>
@@ -176,9 +176,8 @@ export default function Control() {
   );
 }
 
-function Thumb({ slide, live, overlay }: { slide: Slide; live: boolean; overlay?: boolean }): ReactNode {
-  if (live) return <Suspense fallback={null}><Stage><LiveSlide index={slide.index} /></Stage></Suspense>;
-  return <SlideView slide={slide} overlay={overlay ? slideOverlay(slide.id) : undefined} />;
+function Thumb({ slide, theme }: { slide: StorySlide; theme: DeckTheme }): ReactNode {
+  return <Suspense fallback={null}><Stage><LiveSlide index={slide.index} theme={theme} /></Stage></Suspense>;
 }
 
 function Timer({ state }: { state: LiveState }) {

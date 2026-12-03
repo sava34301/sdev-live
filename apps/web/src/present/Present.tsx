@@ -1,9 +1,6 @@
 // /present — full-screen slides on the projector. Read-only: follows
 // /control over BroadcastChannel (offline) and the server (if reachable).
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { loadDeck, type Slide } from '../slides/deck';
-import { SlideView } from '../slides/SlideView';
-import { slideOverlay } from '../slides/overlays';
 import { useLiveState } from '../sync/useLiveState';
 import { openChannel } from '../sync/channel';
 import { Stage } from '../slides/Stage';
@@ -14,10 +11,7 @@ import './present.css';
 
 export default function Present() {
   const { state } = useLiveState('present', true);
-  const [deck, setDeck] = useState<Slide[] | null>(null);
   const [localBlack, setLocalBlack] = useState(false);
-
-  useEffect(() => { loadDeck().then(setDeck); }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -49,13 +43,10 @@ export default function Present() {
 
   useEffect(() => { document.title = 'SDEV — презентация'; }, []);
 
-  const slide = deck?.[state.slideIndex];
   const black = localBlack || state.blackout;
   return (
     <main className="present" style={{ background: '#000' }} onDoubleClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}>
-      {state.deck === 'live'
-        ? <Suspense fallback={null}><Stage><LiveSlide index={state.slideIndex} /></Stage></Suspense>
-        : slide && <SlideView slide={slide} animate overlay={slideOverlay(slide.id)} />}
+      <Suspense fallback={null}><Stage><LiveSlide index={state.slideIndex} theme={state.deck === 'live' ? 'live' : 'classic'} /></Stage></Suspense>
       <div className={`present-black ${black ? 'on' : ''}`} aria-hidden={!black} />
     </main>
   );

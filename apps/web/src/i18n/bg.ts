@@ -109,7 +109,7 @@ export const bg = {
   certError: 'Нещо се обърка. Опитай пак след малко.',
   certLocked: 'Сертификатите ще се отключат в края на презентацията.',
   certTitleBg: 'Основи на SDEV',
-  certAttended: 'Присъствал(а) на представянето на SDEV на {event}, {date}',
+  certAttended: 'Присъствал(а) на представянето на езика за програмиране SDEV, {date}',
   certAuthor: 'автор на SDEV',
   certIssuedBy: 'Издаден от SDEV. Не е официален документ.',
   certSupportedBy: 'С подкрепата на',
