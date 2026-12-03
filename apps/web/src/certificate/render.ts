@@ -153,7 +153,16 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: CertData)
   const line = t.certAttended.replace('{date}', formatDate(data.date, data.lang).replace(/ /g, '\u00a0'));
   wrap(ctx, line, CERT_W - 2 * M - 760).forEach((l, i) => ctx.fillText(l, M, 1500 + i * 88));
 
-  // Signature.
+  // Signature: the author's real handwritten signature, if one is provided
+  // (content/config.json → "signature", e.g. a transparent PNG in /media/).
+  // Without it the line stays empty — a signature is never invented.
+  const sig = config.signature ? await loadImage(config.signature) : null;
+  if (sig) {
+    const k = Math.min(900 / sig.width, 230 / sig.height);
+    const w = sig.width * k;
+    const h = sig.height * k;
+    ctx.drawImage(sig, M + 20, 1950 - h + 30, w, h);
+  }
   ctx.strokeStyle = C.ink;
   ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(M, 1950); ctx.lineTo(M + 900, 1950); ctx.stroke();

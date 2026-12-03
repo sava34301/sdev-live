@@ -14,5 +14,6 @@
   "certVerifyBase": "https://live.sdev.codes/cert/",
   "certRetentionDays": 365,
   "maxCertsPerDevice": 3,
-  "author": "Сава Миланов"
+  "author": "Сава Миланов",
+  "signature": "/media/signature.png"
 }
