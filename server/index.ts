@@ -209,6 +209,7 @@ wss.on('connection', (ws: Client) => {
   ws.send(msg({ t: 'state', state }));
   scheduleStats();
   ws.on('message', (raw) => {
+    if (raw.toString() === 'ping') { ws.send('pong'); return; }
     let m: ClientMessage;
     try { m = JSON.parse(raw.toString()); } catch { return; }
     if (m.t === 'hello') {

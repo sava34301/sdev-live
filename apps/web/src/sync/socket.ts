@@ -18,6 +18,7 @@ export class LiveSocket {
   private attempt = 0;
   private timer: number | undefined;
   private stopped = false;
+  private keepAlive: number | undefined;
   status: ConnStatus = 'connecting';
 
   constructor(
@@ -49,10 +50,15 @@ export class LiveSocket {
     this.ws = ws;
     ws.onopen = () => {
       this.attempt = 0;
+      // Keep-alive: proxies and hosts drop silent connections. The server
+      // answers "pong" (on Cloudflare without even waking the session).
+      window.clearInterval(this.keepAlive);
+      this.keepAlive = window.setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send('ping'); }, 25_000);
       this.setStatus('open');
       this.onOpen?.(this);
     };
     ws.onmessage = (e) => {
+      if (e.data === 'pong') return;
       try {
         this.onMessage(JSON.parse(e.data));
       } catch {
@@ -60,6 +66,7 @@ export class LiveSocket {
       }
     };
     ws.onclose = () => {
+      window.clearInterval(this.keepAlive);
       if (this.ws === ws) this.ws = null;
       if (!this.stopped) this.schedule();
     };
@@ -96,6 +103,7 @@ export class LiveSocket {
   close() {
     this.stopped = true;
     window.clearTimeout(this.timer);
+    window.clearInterval(this.keepAlive);
     window.removeEventListener('online', this.retryNow);
     document.removeEventListener('visibilitychange', this.onVisible);
     this.ws?.close();

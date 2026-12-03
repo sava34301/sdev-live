@@ -37,7 +37,8 @@ function offlineAndGzip(): Plugin {
           else if (/\.(js|css|html|json|svg|vtt|txt)$/.test(e.name)) fs.writeFileSync(`${p}.gz`, zlib.gzipSync(fs.readFileSync(p), { level: 9 }));
         }
       };
-      if (!process.env.CF_PAGES) gzip(out);
+      // Cloudflare (Pages or Workers Builds) compresses by itself; the .gz copies are for the Node server.
+      if (!process.env.CF_PAGES && !process.env.WORKERS_CI) gzip(out);
     },
   };
 }

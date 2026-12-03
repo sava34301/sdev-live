@@ -5,7 +5,7 @@
 import { spawnSync } from 'node:child_process';
 
 let failed = false;
-for (const project of ['apps/web/tsconfig.json', 'server/tsconfig.json']) {
+for (const project of ['apps/web/tsconfig.json', 'server/tsconfig.json', 'worker/tsconfig.json']) {
   const r = spawnSync('npx', ['tsc', '-p', project, '--noEmit', '--pretty', 'false'], { encoding: 'utf8' });
   const lines = (r.stdout + r.stderr).split('\n').filter(Boolean);
   const own = lines.filter((l) => /^[^\s]/.test(l) && !l.startsWith('vendor/'));
