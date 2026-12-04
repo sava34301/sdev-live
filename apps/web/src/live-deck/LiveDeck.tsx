@@ -297,18 +297,36 @@ function Languages() {
 }
 
 // ---- 06 Live code -----------------------------------------------------------
+// What the important lines of the spiral do (shown next to the code, in order).
+const SPIRAL_NOTES: [string, string][] = [
+  ['canvas(', 'платно 400 × 400'],
+  ['turtle()', 'костенурка в средата'],
+  ['cycle', 'повтори 200 пъти'],
+  ['pencolor', 'всеки път нов цвят'],
+  ['forward', 'все по-дълга крачка'],
+  ['right(', 'завий на 29°'],
+];
 function Code() {
-  const code = example('spiral');
+  const code = example('spiral').replace(/^\/\/.*\n/, '');
   const r = useRun(code);
+  const lines = code.split('\n');
+  const notes = SPIRAL_NOTES.map(([k, t]) => ({ line: lines.findIndex((l) => l.includes(k)), t })).filter((n) => n.line >= 0);
   return (
     <Frame id="code" tone="ink" right="graphics.sdev · от sdev.codes">
+      <H size={96}><Line i={0}>Код, <Ser>който рисува.</Ser></Line></H>
       <div className="ld-draw">
         <div className="ld-draw-left">
-          <H size={100}><Line i={0}>Код, <Ser>който</Ser></Line><Line i={1}><Ser>рисува.</Ser></Line></H>
-          <div className="ld-editor ldrv" style={d(300)}><div className="ld-tab">graphics.sdev <kbd>Ctrl</kbd>+<kbd className="press">Enter</kbd></div><CodeBlock code={code.replace(/^\/\/.*\n/, '')} /></div>
+          <p className="ld-p ldrv" style={d(200)}>Дванадесет реда: костенурка върви, завива и сменя цвета си. Рисунката вдясно се появява в момента.</p>
+          <div className="ld-editor ld-annot ldrv" style={d(300)}>
+            <div className="ld-tab">graphics.sdev <kbd>Ctrl</kbd>+<kbd className="press">Enter</kbd></div>
+            <div className="ld-annot-body">
+              <CodeBlock code={code} />
+              {notes.map((n, i) => <span key={n.line} className="ld-note" style={{ ...d(1200 + i * 450), top: 14 + n.line * 32 }}>← {n.t}</span>)}
+            </div>
+          </div>
         </div>
         <div className="ld-draw-right">
-          <LiveCanvas result={r} className="big" />
+          {r && (r.error || r.timeout) ? <div className="ld-canvas-fail">{r.timeout ? 'Рисуването отне твърде дълго.' : r.error}</div> : <LiveCanvas result={r} className="big" />}
           <PhoneCue delay={1800}>Ваш ред: пясъчникът е на телефона</PhoneCue>
         </div>
       </div>
