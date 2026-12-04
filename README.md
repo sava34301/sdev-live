@@ -185,7 +185,7 @@ npm run cf:deploy
 | --- | --- |
 | `content/scenes.json` | картите за телефона, по слайдове. Типове: `text`, `image`, `gallery`, `video`, `codeCompare`, `code`, `link`, `facts`, `expandable`, `experience`, `selfhost`, `led`. Всеки текст може да е `"…"` или `{ "bg": "…", "en": "…" }`. |
 | `content/config.json` | адреси, дата на защитата (`defenseDate`, празно = днешна дата), минути, срок за пазене на сертификатите, лимит на устройство |
-| `apps/web/public/media/signature.png` | твоят ръкописен подпис за сертификата (PNG с прозрачен фон, хоризонтален, напр. 900×260). Пътят е в `content/config.json` → `signature`. Ако файлът липсва, линията за подпис остава празна. |
+| `apps/web/public/media/signature.png` | твоят ръкописен подпис за сертификата (PNG с прозрачен фон, хоризонтален, напр. 900×260). Пътят е в `content/config.json` → `signature`. Ако файлът липсва, няма линия за подпис — само името ти. |
 | `content/partners.json` | партньорско лого за сертификата — **само с писмено съгласие** на фирмата |
 | `apps/web/public/media/` | снимки и видеа (видеа до 30–40 с, `.mp4` + субтитри `.vtt`) |
 
