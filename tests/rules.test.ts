@@ -103,3 +103,22 @@ test('Time-Travel programs trace completely and match the interpreter', async ()
     assert.deepEqual(j.steps.filter((s) => s.out !== undefined).map((s) => s.out), j.output);
   }
 });
+
+test('state: the projector before the start defaults to "starting soon"', () => {
+  const s = initialState('t');
+  assert.equal(s.preshow, 'soon');
+  assert.equal(sanitizeState({ ...s, preshow: 'blank' })?.preshow, 'blank');
+  assert.equal(sanitizeState({ ...s, preshow: 'cover' })?.preshow, 'cover');
+  assert.equal(sanitizeState({ ...s, preshow: 'evil' })?.preshow, 'soon');
+  const { preshow: _, ...old } = s;
+  assert.equal(sanitizeState(old)?.preshow, 'soon');
+});
+
+test('notes: only known slides, length capped, broken input rejected', async () => {
+  const { sanitizeNotes, NOTE_MAX } = await import('../apps/web/src/shared/state');
+  const n = sanitizeNotes({ updatedAt: 5, text: { code: 'Моята бележка', nope: 'x', idea: 'a'.repeat(NOTE_MAX + 50), problem: 42 } });
+  assert.deepEqual(Object.keys(n!.text).sort(), ['code', 'idea']);
+  assert.equal(n!.text.idea!.length, NOTE_MAX);
+  assert.equal(sanitizeNotes({ text: {} }), null);
+  assert.equal(sanitizeNotes('x'), null);
+});

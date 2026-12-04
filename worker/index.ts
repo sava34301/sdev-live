@@ -4,7 +4,7 @@
 // certificates in its own SQLite storage.
 import { DurableObject } from 'cloudflare:workers';
 import config from '../content/config.json';
-import { initialState, sanitizeState, type ClientMessage, type LiveState, type ServerMessage } from '../apps/web/src/shared/state';
+import { emptyNotes, initialState, sanitizeNotes, sanitizeState, type ClientMessage, type LiveState, type Notes, type ServerMessage } from '../apps/web/src/shared/state';
 import { checkName, cleanName } from '../apps/web/src/shared/names';
 
 export interface Env {
@@ -163,7 +163,7 @@ export class LiveSession extends DurableObject<Env> {
 
   // ---- WebSocket events (the object may have hibernated in between) --------
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
-    if (typeof raw !== 'string' || raw.length > 16 * 1024) return;
+    if (typeof raw !== 'string' || raw.length > 96 * 1024) return;
     let m: ClientMessage;
     try { m = JSON.parse(raw); } catch { return; }
     if (m.t === 'hello') {
@@ -173,7 +173,10 @@ export class LiveSession extends DurableObject<Env> {
       const ok = await this.keyOk(m.key);
       if (ok) ws.serializeAttachment({ role: 'control' });
       this.send(ws, { t: 'auth', ok });
-      if (ok) this.send(ws, { t: 'stats', phones: this.phoneCount() });
+      if (ok) {
+        this.send(ws, { t: 'stats', phones: this.phoneCount() });
+        this.send(ws, { t: 'notes', notes: this.notes() });
+      }
       this.scheduleStats();
     } else if (m.t === 'set') {
       // The key is checked on every write.
@@ -183,7 +186,19 @@ export class LiveSession extends DurableObject<Env> {
       this.state = next;
       this.setMeta('state', JSON.stringify(next));
       this.broadcastState();
+    } else if (m.t === 'notes') {
+      if (!(await this.keyOk(m.key))) return this.send(ws, { t: 'auth', ok: false });
+      const notes = sanitizeNotes(m.notes);
+      if (!notes || notes.updatedAt <= this.notes().updatedAt) return;
+      this.setMeta('notes', JSON.stringify(notes));
+      for (const c of this.ctx.getWebSockets()) if (this.role(c) === 'control') this.send(c, { t: 'notes', notes });
     }
+  }
+
+  /** The presenter's edited speaker notes (only ever sent to control panels). */
+  private notes(): Notes {
+    const raw = this.meta('notes');
+    try { return (raw && sanitizeNotes(JSON.parse(raw))) || emptyNotes(); } catch { return emptyNotes(); }
   }
 
   async webSocketClose(ws: WebSocket, code: number, reason: string) {

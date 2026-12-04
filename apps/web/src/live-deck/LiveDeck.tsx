@@ -162,6 +162,28 @@ function Cover() {
   );
 }
 
+/** Before the start ("preshow: soon"): a calm waiting screen, no slide content. */
+export function SoonSlide({ theme = 'live' }: { theme?: DeckTheme }) {
+  return (
+    <ThemeCtx.Provider value={theme}>
+      <div className={`ld-slide ${theme} tone-ink ld-cover ld-soon`}>
+        <header className="ld-eyebrow">
+          <Logo big />
+          <span className="ld-pill">{config.eventName.bg}</span>
+        </header>
+        <div className="ld-cover-main">
+          <H size={220}>
+            <Line i={0}>Започваме</Line>
+            <Line i={1}><Ser>скоро.</Ser><span className="ld-cursor" /></Line>
+          </H>
+        </div>
+        <div className="ld-ticker"><div className="ld-ticker-track">{[...FORGE, ...FORGE].map((w, i) => <span key={i}>{w}<i>/</i></span>)}</div></div>
+        <footer className="ld-foot"><span className="ld-who">Сава Миланов · SDEV</span><span className="ld-label">ПМГ „Христо Смирненски“, гр. Перник</span></footer>
+      </div>
+    </ThemeCtx.Provider>
+  );
+}
+
 // ---- 02 Problem -------------------------------------------------------------
 const HELLO = [
   { n: '01', lang: 'HTML+CSS', what: 'за сайт', code: '<p>Здравей</p>' },

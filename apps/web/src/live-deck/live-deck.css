@@ -370,3 +370,12 @@
 .ld-boards { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .ld-boards span { font: 500 19px 'Geist Mono', monospace; padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--line); animation: ld-rv .5s both; animation-delay: var(--d); }
 .ld-slide.classic .ld-boards span { background: #fff; border-color: transparent; font-family: 'JetBrains Mono', monospace; }
+
+/* "Starting soon" screen before the talk. */
+.ld-soon .ld-h { color: #F1F1EE; }
+.ld-slide.ld-soon .ld-ticker { background: var(--lime); color: var(--ink); z-index: 1; }
+.ld-soon .ld-ticker-track i { color: rgba(19, 22, 27, .35); }
+.ld-soon .ld-cursor { outline-color: #F1F1EE; }
+.ld-soon .ld-pill { background: #F1F1EE; color: var(--ink); }
+.ld-slide.classic.ld-soon .ld-h { color: #FAFAF7; }
+.ld-slide.classic.ld-soon .ld-pill { background: var(--lime); }

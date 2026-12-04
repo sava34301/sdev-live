@@ -10,6 +10,8 @@ export type SlideId = (typeof SLIDE_IDS)[number];
 export type Experience = 'sandbox' | 'dialectStudio' | 'compilerJourney';
 export type Unlockable = Experience | 'certificate';
 export type Status = 'waiting' | 'live' | 'ended';
+/** What the projector shows before the talk starts (status 'waiting'). */
+export type Preshow = 'cover' | 'soon' | 'blank';
 
 /** Big experiences offered on a slide (highlighted in the control panel). */
 export const EXPERIENCE_SLIDE: Record<Experience, SlideId> = {
@@ -42,6 +44,8 @@ export interface LiveState {
   blackout: boolean;
   /** Which design the projector uses for the story: classic (Claude Slides look) or Live (sdev.codes look). */
   deck: 'original' | 'live';
+  /** Before the start: the cover, a "starting soon" screen, or nothing. */
+  preshow: Preshow;
   updatedAt: number;
 }
 
@@ -58,6 +62,7 @@ export function initialState(sessionId: string, now = Date.now()): LiveState {
     startedAt: null,
     blackout: false,
     deck: 'original',
+    preshow: 'soon',
     updatedAt: now,
   };
 }
@@ -93,8 +98,30 @@ export function sanitizeState(raw: unknown): LiveState | null {
     startedAt: typeof s.startedAt === 'number' ? s.startedAt : null,
     blackout: isBool(s.blackout) ? s.blackout : false,
     deck: s.deck === 'live' ? 'live' : 'original',
+    preshow: s.preshow === 'cover' || s.preshow === 'blank' ? s.preshow : 'soon',
     updatedAt: typeof s.updatedAt === 'number' ? s.updatedAt : Date.now(),
   };
+}
+
+// ---- Speaker notes ---------------------------------------------------------
+// The presenter's own edits of the notes (only the slides they changed). Sent
+// only to authenticated control panels — never to phones or the projector.
+export interface Notes { updatedAt: number; text: Partial<Record<SlideId, string>> }
+export const NOTE_MAX = 4000;
+export const emptyNotes = (): Notes => ({ updatedAt: 0, text: {} });
+
+export function sanitizeNotes(raw: unknown): Notes | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const n = raw as Record<string, unknown>;
+  if (typeof n.updatedAt !== 'number' || !Number.isFinite(n.updatedAt)) return null;
+  const t = n.text as Record<string, unknown> | undefined;
+  if (!t || typeof t !== 'object') return null;
+  const text: Notes['text'] = {};
+  for (const id of SLIDE_IDS) {
+    const v = t[id];
+    if (typeof v === 'string') text[id] = v.slice(0, NOTE_MAX);
+  }
+  return { updatedAt: n.updatedAt, text };
 }
 
 // ---- Wire protocol -------------------------------------------------------
@@ -103,11 +130,13 @@ export function sanitizeState(raw: unknown): LiveState | null {
 export type ClientMessage =
   | { t: 'hello'; role: 'phone' | 'present' }
   | { t: 'auth'; key: string }
-  | { t: 'set'; key: string; state: LiveState };
+  | { t: 'set'; key: string; state: LiveState }
+  | { t: 'notes'; key: string; notes: Notes };
 
 /** Messages sent by the server. */
 export type ServerMessage =
   | { t: 'state'; state: LiveState }
   | { t: 'auth'; ok: boolean }
   | { t: 'stats'; phones: number }
+  | { t: 'notes'; notes: Notes }
   | { t: 'error'; message: string };
