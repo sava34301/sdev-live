@@ -180,7 +180,7 @@
 
 /* Fit: content never runs into the footer. */
 .ld-slide { padding-bottom: 128px; gap: 36px; }
-.ld-slide > .ld-grid4, .ld-slide > .ld-cols3, .ld-slide > .ld-cols2, .ld-slide > .ld-ide, .ld-slide > .ld-hw, .ld-slide > .ld-langs, .ld-slide > .ld-draw, .ld-slide > .ld-dia2, .ld-slide > .ld-arch, .ld-slide > .ld-res, .ld-slide > .ld-pipe, .ld-slide > .ld-comp, .ld-slide > .ld-grid2 { min-height: 0; }
+.ld-slide > .ld-grid4, .ld-slide > .ld-cols3, .ld-slide > .ld-cols2, .ld-slide > .ld-ide, .ld-slide > .ld-hw, .ld-slide > .ld-langs, .ld-slide > .ld-first, .ld-slide > .ld-dia2, .ld-slide > .ld-arch, .ld-slide > .ld-res, .ld-slide > .ld-pipe, .ld-slide > .ld-comp, .ld-slide > .ld-grid2 { min-height: 0; }
 .ld-grid4.tall { max-height: 520px; }
 .ld-grid4.tall .ld-card { padding: 22px; gap: 8px; overflow: hidden; }
 .ld-grid4.tall .ld-card b { font-size: 34px; }
@@ -235,19 +235,11 @@
 @keyframes ld-swap { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
 .ld-same { margin: 0; padding: 14px 24px 18px; font-size: 22px; color: var(--green-b); background: #0E1010; }
 
-/* 06 live code */
-.ld-draw { display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; flex: 1; }
-.ld-draw-left { display: flex; flex-direction: column; gap: 24px; min-height: 0; }
-.ld-draw-left .ld-p { margin: 0; font-size: 26px; max-width: none; }
-.ld-draw-left .code { font-size: 20px; padding: 14px 22px; }
-.ld-draw-left .ld-tab { display: flex; align-items: center; gap: 10px; }
-.ld-draw-left .ld-tab kbd { margin-left: auto; }
-.ld-draw-left .ld-tab kbd + kbd { margin-left: 0; }
+/* 06 first program: editor tab */
+.ld-first-code .ld-tab { display: flex; align-items: center; gap: 10px; }
+.ld-first-code .ld-tab kbd:first-of-type { margin-left: auto; }
 .ld-tab kbd { font: 600 18px 'Geist Mono', monospace; padding: 4px 12px; border-radius: 8px; border: 2px solid #3A3F3D; border-bottom-width: 4px; color: #F1F1EE; background: #1C201F; }
 .ld-tab kbd.press { animation: ld-press 1.6s 1s ease infinite; }
-.ld-draw-right { display: flex; flex-direction: column; align-items: center; gap: 28px; min-height: 0; }
-.ld-canvas.big { width: auto; height: 540px; max-width: 100%; border-radius: 24px; box-shadow: 0 0 0 2px #2C302F, 0 40px 120px rgba(205, 255, 41, .12); }
-.ld-draw-right .ld-cue { align-self: center; }
 
 /* 07 dialects */
 .ld-dia2 { display: grid; grid-template-columns: 1fr auto 1fr; gap: 36px; flex: 1; align-items: start; }
@@ -381,9 +373,18 @@
 .ld-slide.classic.ld-soon .ld-h { color: #FAFAF7; }
 .ld-slide.classic.ld-soon .ld-pill { background: var(--lime); }
 
-/* 06: notes next to the spiral's code. Code lines are 20px × 1.6 = 32px. */
-.ld-annot-body { position: relative; }
-.ld-annot .code { line-height: 32px; }
-.ld-note { position: absolute; left: 330px; height: 32px; line-height: 32px; font: 500 20px 'Geist', sans-serif; color: var(--lime); white-space: nowrap; animation: ld-type .5s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d); }
-.ld-slide.classic .ld-note { font-family: 'Inter Tight', sans-serif; }
-.ld-canvas-fail { width: 540px; height: 540px; display: grid; place-items: center; text-align: center; padding: 40px; border-radius: 24px; border: 2px dashed #2C302F; color: #9EA39F; font-size: 24px; }
+/* 06 first program */
+.ld-first { display: grid; grid-template-columns: .85fr 1.35fr .9fr; gap: 32px; flex: 1; align-items: start; }
+.ld-steps li { transition: opacity .4s; opacity: .45; }
+.ld-steps li.on, .ld-steps li.done { opacity: 1; }
+.ld-steps li.on span { background: var(--lime); color: var(--ink); }
+.ld-steps li.done span { background: transparent; color: var(--lime); border: 2px solid var(--lime); }
+.ld-steps b code { font: 600 .7em 'JetBrains Mono', monospace; color: var(--lime); margin-left: 6px; }
+.ld-steps small { color: var(--muted); }
+.ld-first-code .code { font-size: 24px; line-height: 1.6; min-height: 430px; }
+.ld-first-code .ln { animation: ld-rv .45s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d); }
+.ld-first-code .ln.new { background: rgba(205, 255, 41, .1); box-shadow: inset 4px 0 0 var(--lime); margin: 0 -24px; padding: 0 24px; }
+.ld-first-out { display: flex; flex-direction: column; gap: 12px; }
+.ld-first-out .ld-out { border-radius: 16px; font-size: 28px; min-height: 260px; padding: 20px 26px; border: 1px solid #2C302F; }
+.ld-slide.classic .ld-steps li.on span { background: var(--lime); }
+.ld-slide.classic .ld-steps li.done span { background: transparent; color: var(--lime); }

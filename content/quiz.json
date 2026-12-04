@@ -82,19 +82,19 @@
   },
   "code": {
     "q": {
-      "bg": "Кой ред в спиралата завърта костенурката?",
-      "en": "Which line of the spiral turns the turtle?"
+      "bg": "С коя дума си направихме своя дума „удвои“?",
+      "en": "Which word did we use to make our own word “удвои”?"
     },
     "options": [
-      "forward(i * 0.7)",
-      "right(29)",
-      "pencolor(hue(i * 10))",
-      "canvas(400, 400)"
+      "кажи",
+      "изкова",
+      "цикъл",
+      "извикай"
     ],
-    "answer": 1,
+    "answer": 3,
     "why": {
-      "bg": "right(29) завърта на 29 градуса. Смени го в пясъчника и виж какво става.",
-      "en": "right(29) turns by 29 degrees. Change it in the sandbox and see what happens."
+      "bg": "„извикай“ (conjure) създава функция; „върни“ дава резултата ѝ.",
+      "en": "„извикай“ (conjure) creates a function; „върни“ returns its result."
     }
   },
   "dialects": {
