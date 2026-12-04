@@ -3,12 +3,13 @@
 // phones (with the secret key on every write).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import config from '@content/config.json';
-import { initialState, sanitizeState, type LiveState } from '../shared/state';
+import { emptyNotes, initialState, sanitizeNotes, sanitizeState, type LiveState, type Notes, type SlideId } from '../shared/state';
 import { LiveSocket, syncUrl, type ConnStatus } from './socket';
 import { openChannel } from './channel';
 
 const STATE_KEY = 'sdev-live:control-state';
 const KEY_KEY = 'sdev-live:control-key';
+const NOTES_KEY = 'sdev-live:notes';
 
 function load<T>(k: string, fallback: T): T {
   try {
@@ -28,10 +29,18 @@ export function useControl(onNav?: (dir: 1 | -1) => void) {
   const navRef = useRef(onNav);
   navRef.current = onNav;
   const [key, setKeyState] = useState<string>(() => load(KEY_KEY, ''));
-  const [state, setState] = useState<LiveState>(() => sanitizeState(load(STATE_KEY, null)) ?? initialState(config.sessionId));
+  // A browser that never ran /control starts with updatedAt 0, so the server's
+  // state wins: opening the panel on a second computer never resets the talk.
+  const [state, setState] = useState<LiveState>(() => sanitizeState(load(STATE_KEY, null)) ?? { ...initialState(config.sessionId), updatedAt: 0 });
   const [conn, setConn] = useState<ConnStatus>('connecting');
   const [auth, setAuth] = useState<AuthStatus>('unknown');
   const [phones, setPhones] = useState(0);
+  // Edited speaker notes: kept on this laptop and on the server (so they follow
+  // the presenter to another computer). The newer copy wins.
+  const [notes, setNotes] = useState<Notes>(() => sanitizeNotes(load(NOTES_KEY, null)) ?? emptyNotes());
+  const [notesSynced, setNotesSynced] = useState(false);
+  const notesRef = useRef(notes);
+  notesRef.current = notes;
   const stateRef = useRef(state);
   const keyRef = useRef(key);
   const sockRef = useRef<LiveSocket | null>(null);
@@ -71,6 +80,18 @@ export function useControl(onNav?: (dir: 1 | -1) => void) {
           if (m.ok) sock.send({ t: 'set', key: keyRef.current, state: stateRef.current });
         } else if (m.t === 'stats') {
           setPhones(m.phones);
+        } else if (m.t === 'notes') {
+          const n = sanitizeNotes(m.notes);
+          if (!n) return;
+          if (n.updatedAt > notesRef.current.updatedAt) {
+            notesRef.current = n;
+            setNotes(n);
+            store(NOTES_KEY, n);
+          } else if (n.updatedAt < notesRef.current.updatedAt) {
+            // This laptop has newer edits (e.g. made offline): upload them.
+            sock.send({ t: 'notes', key: keyRef.current, notes: notesRef.current });
+          }
+          setNotesSynced(true);
         }
       },
       setConn,
@@ -98,5 +119,17 @@ export function useControl(onNav?: (dir: 1 | -1) => void) {
     if (k) sockRef.current?.send({ t: 'auth', key: k });
   }, []);
 
-  return { state, update, key, setKey, conn, auth, phones };
+  /** Saves the note of one slide; null goes back to the original text. */
+  const setNote = useCallback((id: SlideId, text: string | null) => {
+    const prev = notesRef.current;
+    const next: Notes = { updatedAt: Math.max(Date.now(), prev.updatedAt + 1), text: { ...prev.text } };
+    if (text === null) delete next.text[id];
+    else next.text[id] = text;
+    notesRef.current = next;
+    setNotes(next);
+    store(NOTES_KEY, next);
+    if (keyRef.current) sockRef.current?.send({ t: 'notes', key: keyRef.current, notes: next });
+  }, []);
+
+  return { state, update, key, setKey, conn, auth, phones, notes, setNote, notesSynced };
 }

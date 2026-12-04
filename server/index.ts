@@ -11,7 +11,7 @@ import { loadEnv } from './env.ts';
 import { JsonFile } from './store.ts';
 import { CertService } from './certs.ts';
 import { RateLimiter } from './ratelimit.ts';
-import { initialState, sanitizeState, type ClientMessage, type LiveState, type ServerMessage } from '../apps/web/src/shared/state.ts';
+import { emptyNotes, initialState, sanitizeNotes, sanitizeState, type ClientMessage, type Notes, type LiveState, type ServerMessage } from '../apps/web/src/shared/state.ts';
 import config from '../content/config.json' with { type: 'json' };
 
 loadEnv();
@@ -34,6 +34,8 @@ if (!CONTROL_KEY) {
 
 // ---- State ---------------------------------------------------------------
 const stateFile = new JsonFile<LiveState>(path.join(DATA_DIR, 'state.json'), initialState(config.sessionId));
+// The presenter's edited speaker notes (only ever sent to the control panel).
+const notesFile = new JsonFile<Notes>(path.join(DATA_DIR, 'notes.json'), emptyNotes());
 let state: LiveState = sanitizeState(stateFile.data) ?? initialState(config.sessionId);
 
 function today(): string {
@@ -177,7 +179,7 @@ interface Client extends WebSocket {
   alive?: boolean;
   role?: 'phone' | 'present' | 'control';
 }
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 96 * 1024 });
 
 function phoneCount(): number {
   let n = 0;
@@ -219,7 +221,10 @@ wss.on('connection', (ws: Client) => {
       const ok = keyOk(m.key);
       if (ok) ws.role = 'control';
       ws.send(msg({ t: 'auth', ok }));
-      if (ok) ws.send(msg({ t: 'stats', phones: phoneCount() }));
+      if (ok) {
+        ws.send(msg({ t: 'stats', phones: phoneCount() }));
+        ws.send(msg({ t: 'notes', notes: notesFile.data }));
+      }
       scheduleStats();
     } else if (m.t === 'set') {
       // The key is checked on every write.
@@ -230,6 +235,14 @@ wss.on('connection', (ws: Client) => {
       stateFile.data = state;
       stateFile.save();
       broadcastState();
+    } else if (m.t === 'notes') {
+      if (!keyOk(m.key)) return ws.send(msg({ t: 'auth', ok: false }));
+      const notes = sanitizeNotes(m.notes);
+      if (!notes || notes.updatedAt <= notesFile.data.updatedAt) return;
+      notesFile.data = notes;
+      notesFile.save();
+      const data = msg({ t: 'notes', notes });
+      for (const c of wss.clients as Set<Client>) if (c.role === 'control' && c.readyState === WebSocket.OPEN) c.send(data);
     }
   });
   ws.on('close', scheduleStats);
@@ -250,6 +263,7 @@ server.listen(PORT, () => {
 
 function shutdown() {
   stateFile.flush();
+  notesFile.flush();
   certs.flush();
   process.exit(0);
 }

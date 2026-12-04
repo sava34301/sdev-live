@@ -7,6 +7,7 @@ import { Stage } from '../slides/Stage';
 import '../slides/deck.css';
 
 const LiveSlide = lazy(() => import('../live-deck/LiveDeck').then((m) => ({ default: m.LiveSlide })));
+const SoonSlide = lazy(() => import('../live-deck/LiveDeck').then((m) => ({ default: m.SoonSlide })));
 import './present.css';
 
 export default function Present() {
@@ -44,9 +45,14 @@ export default function Present() {
   useEffect(() => { document.title = 'SDEV — презентация'; }, []);
 
   const black = localBlack || state.blackout;
+  const theme = state.deck === 'live' ? 'live' : 'classic';
   return (
     <main className="present" style={{ background: '#000' }} onDoubleClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}>
-      <Suspense fallback={null}><Stage><LiveSlide index={state.slideIndex} theme={state.deck === 'live' ? 'live' : 'classic'} /></Stage></Suspense>
+      {/* Before the start the projector can show "starting soon" or nothing at all. */}
+      {state.status === 'waiting' && state.preshow === 'blank' ? null
+        : <Suspense fallback={null}><Stage>{state.status === 'waiting' && state.preshow === 'soon'
+          ? <SoonSlide theme={theme} />
+          : <LiveSlide index={state.slideIndex} theme={theme} />}</Stage></Suspense>}
       <div className={`present-black ${black ? 'on' : ''}`} aria-hidden={!black} />
     </main>
   );

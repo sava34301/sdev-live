@@ -153,15 +153,25 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: CertData)
   const line = t.certAttended.replace('{date}', formatDate(data.date, data.lang).replace(/ /g, '\u00a0'));
   wrap(ctx, line, CERT_W - 2 * M - 760).forEach((l, i) => ctx.fillText(l, M, 1500 + i * 88));
 
-  // Signature.
-  ctx.strokeStyle = C.ink;
-  ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(M, 1950); ctx.lineTo(M + 900, 1950); ctx.stroke();
+  // Author. A signature line is drawn only together with a real handwritten
+  // signature (content/config.json → "signature", a transparent PNG); without
+  // one there is no empty line — just the name. A signature is never invented.
+  const sig = config.signature ? await loadImage(config.signature) : null;
+  let y = 1960;
+  if (sig) {
+    const k = Math.min(900 / sig.width, 230 / sig.height);
+    ctx.drawImage(sig, M + 20, 1950 - sig.height * k + 30, sig.width * k, sig.height * k);
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(M, 1950); ctx.lineTo(M + 900, 1950); ctx.stroke();
+    y = 2040;
+  }
+  ctx.fillStyle = C.ink;
   ctx.font = `700 70px ${BODY}`;
-  ctx.fillText(config.author, M, 2040);
+  ctx.fillText(config.author, M, y);
   ctx.font = `italic 400 64px ${SERIF}`;
   ctx.fillStyle = C.green;
-  ctx.fillText(t.certAuthor, M, 2115);
+  ctx.fillText(t.certAuthor, M, y + 75);
 
   // Footer note: issued by SDEV, not an official document.
   ctx.font = `500 36px ${LABEL}`;

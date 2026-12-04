@@ -69,3 +69,10 @@ body:has(.ctl-login) { background: #0E1010; }
 .deck-switch button small { font-weight: 400; font-size: 12px; color: var(--c-muted); }
 .deck-switch button.on { background: var(--c-lime); border-color: var(--c-lime); color: #13161B; }
 .deck-switch button.on small { color: rgba(19, 22, 27, .7); }
+.ctl-notes-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ctl-notes-tools { display: flex; gap: 6px; text-transform: none; letter-spacing: 0; }
+.ctl-edited { margin-left: 10px; font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--c-lime); color: #13161B; letter-spacing: .04em; }
+.ctl-notes { cursor: text; }
+textarea.ctl-notes.edit { resize: none; font: inherit; font-size: 23px; line-height: 1.45; color: var(--c-text); outline: 2px solid var(--c-lime); }
+.ctl-notes-where { font-size: 12px; color: var(--c-muted); margin-top: 6px; }
+.deck-switch.three { grid-template-columns: 1fr 1fr 1fr; }

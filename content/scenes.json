@@ -166,14 +166,17 @@
       "experience": "sandbox"
     },
     {
-      "type": "playground",
+      "type": "expandable",
       "title": {
-        "bg": "Промени спиралата",
-        "en": "Change the spiral"
+        "bg": "Програмата от слайда — пусни я",
+        "en": "The program from the slide — run it"
       },
-      "examples": [
-        "spiral"
-      ]
+      "body": {
+        "bg": "Цялата програма след четирите стъпки. Натисни „Пусни“, после я промени.",
+        "en": "The whole program after the four steps. Press “Run”, then change it."
+      },
+      "code": "извикай удвои(x) ::\n  върни x * 2\n;;\nизкова име бъде \"Ана\"\nкажи(\"Здравей, \" + име + \"!\")\nизкова n бъде 1\nцикъл n <= 3 ::\n  кажи(n + \" × 2 = \" + удвои(n))\n  n бъде n + 1\n;;",
+      "runnable": true
     },
     {
       "type": "text",
@@ -182,8 +185,19 @@
         "en": "Four changes to try"
       },
       "body": {
-        "bg": "• right(29) → right(91): спиралата става квадратна.\n• i < 200 → i < 60: по-малко завои.\n• hue(i * 10) → hue(i * 2): по-плавна дъга.\n• forward(i * 0.7) → forward(i * 1.5): по-голяма.",
-        "en": "• right(29) → right(91): the spiral turns square.\n• i < 200 → i < 60: fewer turns.\n• hue(i * 10) → hue(i * 2): a smoother rainbow.\n• forward(i * 0.7) → forward(i * 1.5): bigger."
+        "bg": "• \"Ана\" → твоето име.\n• n <= 3 → n <= 10: повече редове.\n• върни x * 2 → върни x * x: квадрати вместо удвояване.\n• Добави ред кажи(\"Край!\") след ;; — какво става?",
+        "en": "• \"Ана\" → your own name.\n• n <= 3 → n <= 10: more lines.\n• върни x * 2 → върни x * x: squares instead of doubling.\n• Add the line кажи(\"Край!\") after ;; — what happens?"
+      }
+    },
+    {
+      "type": "text",
+      "title": {
+        "bg": "Същите думи на английски",
+        "en": "The same words in English"
+      },
+      "body": {
+        "bg": "кажи = speak · изкова = forge · бъде = be · цикъл = cycle · извикай = conjure · върни = yield. Можеш да ги смесваш — SDEV разбира и двете.",
+        "en": "кажи = speak · изкова = forge · бъде = be · цикъл = cycle · извикай = conjure · върни = yield. You can mix them — SDEV understands both."
       }
     },
     {

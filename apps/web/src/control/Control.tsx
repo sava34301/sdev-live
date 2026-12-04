@@ -1,17 +1,18 @@
 // /control — the presenter's panel on the laptop screen. The only place that
 // changes anything. Keys: ← → Space PageUp PageDown (clicker), B blackout.
-import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import config from '@content/config.json';
 import { useControl } from '../sync/useControl';
 import { STORY, type StorySlide } from '../slides/story';
 import type { DeckTheme } from '../live-deck/LiveDeck';
-import { EXPERIENCE_SLIDE, SLIDE_IDS, initialState, type Experience, type LiveState } from '../shared/state';
+import { EXPERIENCE_SLIDE, NOTE_MAX, SLIDE_IDS, initialState, type Experience, type LiveState, type Preshow, type SlideId } from '../shared/state';
 import { PUSH, cardLabel, type PushSource } from '../scenes/types';
 import { pick } from '../i18n';
 import { Stage } from '../slides/Stage';
 import '../slides/deck.css';
 
 const LiveSlide = lazy(() => import('../live-deck/LiveDeck').then((m) => ({ default: m.LiveSlide })));
+const SoonSlide = lazy(() => import('../live-deck/LiveDeck').then((m) => ({ default: m.SoonSlide })));
 import './control.css';
 
 const EXP_NAMES: Record<Experience, string> = { sandbox: 'пясъчника', dialectStudio: 'диалектите', compilerJourney: 'компилатора' };
@@ -32,7 +33,7 @@ function goTo(s: LiveState, idx: number): LiveState {
 export default function Control() {
   const [navDir, setNavDir] = useState<null | ((d: 1 | -1) => void)>(null);
   const ctl = useControl((d) => navDir?.(d));
-  const { state, update, key, setKey, conn, auth, phones } = ctl;
+  const { state, update, key, setKey, conn, auth, phones, notes, setNote, notesSynced } = ctl;
   const deck = STORY;
   // Bonus cards already sent in this session (only for the presenter's overview).
   const sentKey = `sdev-live:sent:${state.sessionId}:${state.startedAt ?? 0}`;
@@ -42,13 +43,20 @@ export default function Control() {
 
   useEffect(() => { document.title = 'SDEV — контролен панел'; }, []);
 
-  const nav = useCallback((d: 1 | -1) => update((s) => goTo(s, s.slideIndex + d)), [update]);
+  // With a "starting soon" or blank screen before the talk, the first "next"
+  // starts the talk on the cover instead of skipping it.
+  const nav = useCallback((d: 1 | -1) => update((s) => (
+    d === 1 && s.status === 'waiting' && s.preshow !== 'cover' && s.slideIndex === 0
+      ? { ...s, status: 'live', startedAt: Date.now() }
+      : goTo(s, s.slideIndex + d)
+  )), [update]);
   useEffect(() => { setNavDir(() => nav); }, [nav]);
 
   useEffect(() => {
     if (!key) return;
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.closest('input, textarea')) return;
+      // While typing (e.g. editing notes) only the clicker keys still navigate.
+      if ((e.target as HTMLElement)?.closest('input, textarea') && e.key !== 'PageDown' && e.key !== 'PageUp') return;
       if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); nav(1); }
       else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); nav(-1); }
       else if (e.key === 'b' || e.key === 'B' || e.key === '.') update((s) => ({ ...s, blackout: !s.blackout }));
@@ -82,7 +90,12 @@ export default function Control() {
       <div className="ctl-main">
         <section className="ctl-current">
           <div className="ctl-label">Сега · {state.slideIndex + 1} / {SLIDE_IDS.length} · {slide && pick(slide.title, 'bg')}</div>
-          <div className="ctl-thumb big">{slide && <Thumb theme={theme} slide={slide} />}{state.blackout && <div className="ctl-black">ЗАТЪМНЕНО (B)</div>}</div>
+          <div className="ctl-thumb big">
+            {state.status === 'waiting' && state.preshow === 'soon' ? <Suspense fallback={null}><Stage><SoonSlide theme={theme} /></Stage></Suspense>
+              : state.status === 'waiting' && state.preshow === 'blank' ? <div className="ctl-black">ПРАЗЕН ЕКРАН — до „Започни“</div>
+              : slide && <Thumb theme={theme} slide={slide} />}
+            {state.blackout && <div className="ctl-black">ЗАТЪМНЕНО (B)</div>}
+          </div>
           <div className="ctl-nav">
             <button className="cbtn" onClick={() => nav(-1)} disabled={state.slideIndex === 0}>← Предишен</button>
             {state.status === 'waiting' && <button className="cbtn primary" onClick={() => update((s) => ({ ...s, status: 'live', startedAt: Date.now() }))}>▶ Започни</button>}
@@ -103,8 +116,8 @@ export default function Control() {
         <section className="ctl-side">
           <div className="ctl-label">След това</div>
           <div className="ctl-thumb small">{next ? <Thumb theme={theme} slide={next} /> : <div className="ctl-end">Край</div>}</div>
-          <div className="ctl-label">Бележки</div>
-          <div className="ctl-notes">{slide?.notes}</div>
+          {slide && <NotesPanel id={slide.id} original={slide.notes} edited={notes.text[slide.id]} onSave={setNote}
+            where={conn === 'open' && auth === 'ok' && notesSynced ? 'server' : 'local'} />}
         </section>
 
         <section className="ctl-phone">
@@ -160,6 +173,15 @@ export default function Control() {
         </div>
 
         <div className="ctl-group">
+          <div className="ctl-label">Проекторът преди началото</div>
+          <div className="deck-switch three" role="radiogroup">
+            {PRESHOW.map(([v, a, b]) => (
+              <button key={v} role="radio" aria-checked={state.preshow === v} className={state.preshow === v ? 'on' : ''} onClick={() => update((s) => ({ ...s, preshow: v }))}>{a} <small>{b}</small></button>
+            ))}
+          </div>
+        </div>
+
+        <div className="ctl-group">
           <div className="ctl-label">Безопасност</div>
           <button className={`cbtn ${state.panic ? 'danger on' : 'danger'}`} onClick={() => update((s) => ({ ...s, panic: !s.panic }))}>
             {state.panic ? 'Паника е включена — изключи' : '⚠ Паника'}
@@ -173,6 +195,49 @@ export default function Control() {
       </section>
       <footer className="ctl-foot">Клавиши: ← → / интервал / PageUp PageDown (кликер) · B — затъмняване · на /present: F — цял екран</footer>
     </div>
+  );
+}
+
+const PRESHOW: [Preshow, string, string][] = [
+  ['soon', '„Започваме скоро“', 'надпис до „Започни“'],
+  ['blank', 'Празен екран', 'черно до „Започни“'],
+  ['cover', 'Корицата', 'слайд 1 веднага'],
+];
+
+/** Speaker notes for the current slide; the presenter can edit and save them. */
+function NotesPanel({ id, original, edited, onSave, where }: { id: SlideId; original: string; edited?: string; onSave: (id: SlideId, text: string | null) => void; where: 'server' | 'local' }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(edited ?? original);
+  const timer = useRef<number | undefined>(undefined);
+  // Another slide (or new text from the server) while not typing: show it.
+  useEffect(() => { if (!editing) setDraft(edited ?? original); }, [id, edited, original, editing]);
+  useEffect(() => { setEditing(false); }, [id]);
+  const flush = (text: string) => {
+    window.clearTimeout(timer.current);
+    onSave(id, text === original ? null : text);
+  };
+  const change = (text: string) => {
+    setDraft(text);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => onSave(id, text === original ? null : text), 600);
+  };
+  const isEdited = edited !== undefined;
+  return (
+    <>
+      <div className="ctl-label ctl-notes-head">
+        <span>Бележки{isEdited && <em className="ctl-edited">редактирани</em>}</span>
+        <span className="ctl-notes-tools">
+          {editing
+            ? <button className="cbtn small primary" onClick={() => { flush(draft); setEditing(false); }}>✓ Готово</button>
+            : <button className="cbtn small" onClick={() => setEditing(true)}>✎ Редактирай</button>}
+          {isEdited && <button className="cbtn small ghost" onClick={() => { if (confirm('Да върна оригиналните бележки за този слайд?')) { window.clearTimeout(timer.current); onSave(id, null); setDraft(original); setEditing(false); } }}>↺ Оригинал</button>}
+        </span>
+      </div>
+      {editing
+        ? <textarea className="ctl-notes edit" value={draft} maxLength={NOTE_MAX} autoFocus onChange={(e) => change(e.target.value)} onBlur={() => flush(draft)} aria-label="Бележки за слайда" />
+        : <div className="ctl-notes" onDoubleClick={() => setEditing(true)} title="Двоен клик — редактирай">{edited ?? original}</div>}
+      <div className="ctl-notes-where">{editing || isEdited ? (where === 'server' ? '✓ пази се на сървъра — вижда се и на друг компютър' : '● пази се на този лаптоп — ще се качи, когато има връзка') : 'Двоен клик върху текста — редактирай'}</div>
+    </>
   );
 }
 

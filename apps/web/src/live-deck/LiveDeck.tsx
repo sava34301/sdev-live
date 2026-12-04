@@ -7,6 +7,7 @@ import config from '@content/config.json';
 import { journeyFor, playSdev } from '../sdev/client';
 import type { JNode, JourneyData, PlayResult } from '../sdev/types';
 import { CodeBlock } from '../cards/CodeBlock';
+import { highlightLine } from '../sdev/highlight';
 import { canvasSize, drawCommands } from '../cards/canvasDraw';
 import { ALL_EXAMPLES } from '../experiences/playground/examples';
 import { WORLD_LAND_PATH } from '../experiences/languages/worldLand';
@@ -162,6 +163,28 @@ function Cover() {
   );
 }
 
+/** Before the start ("preshow: soon"): a calm waiting screen, no slide content. */
+export function SoonSlide({ theme = 'live' }: { theme?: DeckTheme }) {
+  return (
+    <ThemeCtx.Provider value={theme}>
+      <div className={`ld-slide ${theme} tone-ink ld-cover ld-soon`}>
+        <header className="ld-eyebrow">
+          <Logo big />
+          <span className="ld-pill">{config.eventName.bg}</span>
+        </header>
+        <div className="ld-cover-main">
+          <H size={220}>
+            <Line i={0}>Започваме</Line>
+            <Line i={1}><Ser>скоро.</Ser><span className="ld-cursor" /></Line>
+          </H>
+        </div>
+        <div className="ld-ticker"><div className="ld-ticker-track">{[...FORGE, ...FORGE].map((w, i) => <span key={i}>{w}<i>/</i></span>)}</div></div>
+        <footer className="ld-foot"><span className="ld-who">Сава Миланов · SDEV</span><span className="ld-label">ПМГ „Христо Смирненски“, гр. Перник</span></footer>
+      </div>
+    </ThemeCtx.Provider>
+  );
+}
+
 // ---- 02 Problem -------------------------------------------------------------
 const HELLO = [
   { n: '01', lang: 'HTML+CSS', what: 'за сайт', code: '<p>Здравей</p>' },
@@ -275,21 +298,50 @@ function Languages() {
 }
 
 // ---- 06 Live code -----------------------------------------------------------
+// ---- 06 First program ------------------------------------------------------
+// A program in Bulgarian grows in four steps; every step really runs.
+const FIRST = [
+  { kw: 'кажи', t: 'Кажи нещо', b: 'извежда текст', code: 'кажи("Здравей!")' },
+  { kw: 'изкова', t: 'Запомни', b: 'създава променлива', code: 'изкова име бъде "Ана"\nкажи("Здравей, " + име + "!")' },
+  { kw: 'цикъл', t: 'Повтори', b: 'докато условието е вярно', code: 'изкова име бъде "Ана"\nкажи("Здравей, " + име + "!")\nизкова n бъде 1\nцикъл n <= 3 ::\n  кажи(n * 2)\n  n бъде n + 1\n;;' },
+  { kw: 'извикай', t: 'Своя дума', b: 'функция, която връща резултат', code: 'извикай удвои(x) ::\n  върни x * 2\n;;\nизкова име бъде "Ана"\nкажи("Здравей, " + име + "!")\nизкова n бъде 1\nцикъл n <= 3 ::\n  кажи(n + " × 2 = " + удвои(n))\n  n бъде n + 1\n;;' },
+];
 function Code() {
-  const code = example('spiral');
-  const r = useRun(code);
+  const r0 = useRun(FIRST[0].code);
+  const r1 = useRun(FIRST[1].code);
+  const r2 = useRun(FIRST[2].code);
+  const r3 = useRun(FIRST[3].code);
+  const results = [r0, r1, r2, r3];
+  // One step every 4.5 s; the finished program stays up a little longer, then it starts over.
+  const tick = useTicker(4500, 100_000, 1200);
+  const step = Math.min(tick % (FIRST.length + 1), FIRST.length - 1);
+  const prev = new Set(step > 0 ? FIRST[step - 1].code.split('\n') : []);
+  const lines = FIRST[step].code.split('\n');
   return (
-    <Frame id="code" tone="ink" right="graphics.sdev · от sdev.codes">
-      <div className="ld-draw">
-        <div className="ld-draw-left">
-          <H size={100}><Line i={0}>Код, <Ser>който</Ser></Line><Line i={1}><Ser>рисува.</Ser></Line></H>
-          <div className="ld-editor ldrv" style={d(300)}><div className="ld-tab">graphics.sdev <kbd>Ctrl</kbd>+<kbd className="press">Enter</kbd></div><CodeBlock code={code.replace(/^\/\/.*\n/, '')} /></div>
+    <Frame id="code" tone="ink" right="на живо · на български">
+      <H size={100}><Line i={0}>Първата програма. <Ser>За минута.</Ser></Line></H>
+      <div className="ld-first">
+        <ol className="ld-feat ld-steps">
+          {FIRST.map((f, i) => (
+            <li key={f.kw} className={`ldrv ${i === step ? 'on' : i < step ? 'done' : ''}`} style={d(200 + i * 120)}>
+              <span>{i < step ? '✓' : i + 1}</span><b>{f.t} <code>{f.kw}</code></b><small>{f.b}</small>
+            </li>
+          ))}
+        </ol>
+        <div className="ld-editor ld-first-code ldrv" style={d(350)}>
+          <div className="ld-tab">първа.sdev <kbd>Ctrl</kbd>+<kbd className="press">Enter</kbd></div>
+          <pre className="code"><code>{lines.map((l, i) => (
+            <span key={`${step}-${i}`} className={`ln ${prev.has(l) ? '' : 'new'}`} style={d(i * 60)}>
+              {highlightLine(l).map((t, k) => (t.kind === 'text' ? t.text : <span key={k} className={`t-${t.kind}`}>{t.text}</span>))}{'\n'}
+            </span>
+          ))}</code></pre>
         </div>
-        <div className="ld-draw-right">
-          <LiveCanvas result={r} className="big" />
-          <PhoneCue delay={1800}>Ваш ред: пясъчникът е на телефона</PhoneCue>
+        <div className="ld-first-out ldrv" style={d(500)}>
+          <span className="ld-label">изход</span>
+          <div key={step}><Out result={results[step]} delay={500} /></div>
         </div>
       </div>
+      <PhoneCue delay={1800}>Ваш ред: пясъчникът е на телефона</PhoneCue>
     </Frame>
   );
 }
